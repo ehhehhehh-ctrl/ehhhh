@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ehh - Realm Hub</title>
+    <style>
+        :root {
+            --bg-main: #07080d;
+            --bg-panel: #121521;
+            --bg-input: #1b1f30;
+            --bg-soft: #0c0e17;
+            --primary: #7c3aed;
+            --primary-glow: rgba(124, 58, 237, 0.45);
+            --cyan: #06b6d4;
+            --pink: #ec4899;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --border: #252a3d;
+            --spark-grad: linear-gradient(45deg, #f59e0b 0%, #ec4899 50%, #7c3aed 100%);
+            --banner-grad: linear-gradient(125deg, #4c1d95 0%, #7c3aed 48%, #06b6d4 100%);
+            --hub-card-bg: linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(6, 182, 212, 0.12));
+            --ehh-btn-grad: linear-gradient(135deg, rgba(124, 58, 237, 0.24), rgba(6, 182, 212, 0.18));
+        }
+
+        body.theme-light {
+            --bg-main: #f8f3e6;
+            --bg-panel: #fffdf7;
+            --bg-input: #f0e6d2;
+            --bg-soft: #efe5cf;
+            --text-main: #1a160f;
+            --text-muted: #6b5d43;
+            --border: #dfd0b0;
+            --primary: #b8860b;
+            --cyan: #b7791f;
+            --pink: #c026d3;
+            --hub-card-bg: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(184, 134, 11, 0.14));
+            --ehh-btn-grad: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(245, 200, 70, 0.22));
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        @keyframes xpPop {
+            0% { transform: translateY(0) scale(0.7); opacity: 0; }
+            25% { transform: translateY(-10px) scale(1.18); opacity: 1; }
+            100% { transform: translateY(-42px) scale(1); opacity: 0; }
+        }
+        .xp-float {
+            position: fixed;
+            right: 14px;
+            top: 52px;
+            z-index: 999;
+            background: linear-gradient(135deg, #f59e0b, #ec4899, #7c3aed);
+            color: #fff;
+            font-weight: 900;
+            font-size: 13px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            pointer-events: none;
+            animation: xpPop 1.35s cubic-bezier(.2,.8,.2,1) forwards;
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.45);
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 10;
+            background: var(--bg-main);
+            overflow-y: auto;
+        }
+        .screen.active { display: flex; }
+
+        #toast-container {
+            position: fixed;
+            bottom: 74px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+            width: 92%;
+            max-width: 390px;
+        }
+        .toast {
+            background: var(--bg-panel);
+            color: var(--text-main);
+            padding: 11px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.warning { border-left-color: var(--warning); }
+
+        .ehh-ico { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; vertical-align: middle; }
+        .ehh-ico svg { width: 100%; height: 100%; }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 9px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: 13.5px;
+            font-family: inherit;
+        }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
+        textarea { resize: vertical; min-height: 60px; }
+
+        .btn {
+            width: 100%;
+            padding: 11px;
+            background: linear-gradient(135deg, var(--primary), var(--cyan));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+        .btn-cyan { background: linear-gradient(135deg, var(--cyan), #0284c7); color: #fff; }
+        .btn-ghost { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); }
+        .btn-danger { background: rgba(239, 68, 68, 0.16); border: 1px solid var(--danger); color: var(--danger); }
+
+        /* Auth */
+        .auth-container { width: 100%; max-width: 410px; padding: 20px; }
+        .form-box { background: var(--bg-panel); padding: 20px; border-radius: 18px; border: 1px solid var(--border); }
+        .form-box h2 { margin-bottom: 12px; text-align: center; font-size: 20px; }
+        .toggle-text { text-align: center; margin-top: 12px; font-size: 13px; color: var(--text-muted); }
+        .toggle-text span { color: var(--primary); cursor: pointer; font-weight: 700; }
+
+        /* Community selector */
+        .realm-center-shell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
+        .big-community-trigger {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 15px 28px; border-radius: 999px;
+            background: linear-gradient(135deg, var(--primary), var(--cyan));
+            color: #fff; border: 2px solid rgba(255, 255, 255, 0.35);
+            font-size: 16px; font-weight: 900; cursor: pointer;
+            box-shadow: 0 0 28px rgba(6, 182, 212, 0.45);
+        }
+        .community-picker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; padding: 6px 2px; }
+        .community-card {
+            position: relative; border-radius: 16px; padding: 14px 12px; text-align: left;
+            cursor: pointer; border: 2px solid var(--border); overflow: hidden; min-height: 112px;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .community-card.selected { border-color: #fff; box-shadow: 0 0 18px rgba(6, 182, 212, 0.5); }
+        .community-card * { pointer-events: none; }
+        .community-card-top { display: flex; justify-content: space-between; align-items: center; }
+        .community-card h4 { font-size: 14px; font-weight: 900; color: #fff; margin-top: 6px; }
+        .community-card p { font-size: 10.5px; color: rgba(255,255,255,0.8); line-height: 1.3; margin-top: 3px; }
+        .community-check {
+            width: 22px; height: 22px; border-radius: 50%;
+            background: rgba(0,0,0,0.4); border: 1.5px solid rgba(255,255,255,0.5);
+            display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff;
+        }
+
+        /* Dashboard layout */
+        #dashboard-screen { justify-content: flex-start; overflow: hidden; }
+        .top-bar {
+            width: 100%; padding: 9px 14px; background: var(--bg-panel);
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 40;
+        }
+        .logo {
+            font-size: 22px; font-weight: 900;
+            background: linear-gradient(90deg, var(--primary), var(--cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .top-actions { display: flex; align-items: center; gap: 6px; }
+        .xp-pill {
+            background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(236,72,153,0.22));
+            border: 1px solid rgba(245, 158, 11, 0.6);
+            color: var(--text-main);
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bottom-dock {
+            position: fixed; bottom: 0; left: 0; right: 0; height: 60px;
+            background: var(--bg-panel); border-top: 1px solid var(--border);
+            display: flex; justify-content: space-around; align-items: center; z-index: 80;
+        }
+        .dock-btn {
+            flex: 1; height: 100%; background: none; border: none; color: var(--text-muted);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 3px; font-size: 10px; font-weight: 700; cursor: pointer; position: relative;
+        }
+        .dock-btn.active { color: var(--text-main); }
+        .dock-btn.active::after {
+            content: ""; position: absolute; top: 0; width: 30px; height: 3px;
+            border-radius: 0 0 4px 4px; background: linear-gradient(90deg, var(--primary), var(--cyan));
+        }
+        .dock-plus-btn {
+            width: 40px; height: 40px; border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--cyan));
+            color: #fff; font-size: 24px; font-weight: 900;
+            border: 2px solid rgba(255,255,255,0.35);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 4px 16px var(--primary-glow);
+        }
+
+        /* Sparks bar */
+        .stories-bar {
+            width: 100%; background: var(--bg-soft); border-bottom: 1px solid var(--border);
+            padding: 8px 12px; display: flex; gap: 12px; overflow-x: auto; align-items: center; flex-shrink: 0;
+        }
+        .story-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; flex-shrink: 0; }
+        .story-circle {
+            width: 52px; height: 52px; border-radius: 50%; padding: 2.5px; background: var(--spark-grad);
+            display: flex; justify-content: center; align-items: center; margin-bottom: 3px;
+        }
+        .story-circle.add-new { background: var(--bg-input); border: 2px dashed var(--primary); }
+        .story-circle img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--bg-panel); }
+        .story-item span { font-size: 10.5px; color: var(--text-muted); max-width: 66px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .main-content { width: 100%; max-width: 820px; flex: 1; overflow-y: auto; padding: 12px; padding-bottom: 84px; }
+
+        /* Zone Header & Top-Right Search */
+        .zone-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+        .zone-search-btn {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: var(--bg-panel); border: 1.5px solid var(--cyan);
+            color: var(--text-main); font-size: 18px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+        }
+
+        /* Posts & zone */
+        .post-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+        .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; gap: 8px; }
+        .post-author { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .post-realm { font-size: 10.5px; background: rgba(6, 182, 212, 0.16); color: var(--cyan); padding: 3px 8px; border-radius: 12px; font-weight: 700; margin-left: 6px; }
+        .post-body { font-size: 14px; line-height: 1.5; margin-bottom: 9px; white-space: pre-wrap; }
+        .post-media-frame { width: 100%; max-width: 340px; margin: 0 auto 10px auto; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-soft); cursor: pointer; }
+        .post-media-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .post-footer { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 8px; gap: 6px; }
+
+        .ehh-post-btn {
+            background: var(--ehh-btn-grad); border: 1px solid rgba(124, 58, 237, 0.45);
+            color: var(--text-main); padding: 5px 11px; border-radius: 999px;
+            cursor: pointer; font-size: 11.5px; display: inline-flex; align-items: center; gap: 5px; font-weight: 700;
+        }
+        .ehh-post-btn.liked {
+            border-color: var(--pink); color: #fff;
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.65), rgba(124, 58, 237, 0.65));
+        }
+
+        /* Loops */
+        #tab-loops { display: flex; flex-direction: column; height: calc(100vh - 118px); margin: -12px; padding: 0; }
+        .loops-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg-main); }
+        .loops-full-container { flex: 1; width: 100%; height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; background: #000; position: relative; }
+        .loops-full-container::-webkit-scrollbar { display: none; }
+        .loop-slide { height: 100%; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative; display: flex; align-items: center; justify-content: center; background: #000; }
+        .loop-stage { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .loop-media { width: 100%; height: 100%; object-fit: cover; }
+        .loop-text-card { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 28px; text-align: center; background: radial-gradient(circle at top right, var(--primary), #05060a 75%); }
+        .loop-text-card p { font-size: 22px; font-weight: 900; line-height: 1.45; color: #fff; max-width: 90%; }
+        .loop-gradient-bottom { position: absolute; bottom: 0; left: 0; right: 0; height: 50%; background: linear-gradient(transparent, rgba(0, 0, 0, 0.92)); pointer-events: none; }
+        .loop-info { position: absolute; bottom: 18px; left: 14px; right: 76px; z-index: 3; }
+        .loop-user-row { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; cursor: pointer; }
+        .loop-user-row img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+        .loop-realm-tag { font-size: 10px; background: rgba(255, 255, 255, 0.2); color: #fff; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+        .loop-caption { font-size: 14px; line-height: 1.35; color: #f9fafb; }
+        .loop-actions { position: absolute; right: 10px; bottom: 18px; display: flex; flex-direction: column; gap: 10px; align-items: center; z-index: 6; }
+        .ehh-loop-btn { background: linear-gradient(145deg, rgba(19, 22, 34, 0.88), rgba(124, 58, 237, 0.34)); backdrop-filter: blur(10px); border: 1.5px solid rgba(6, 182, 212, 0.55); color: #fff; width: 44px; height: 44px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; }
+        .ehh-loop-btn.liked { border-color: var(--pink); background: linear-gradient(145deg, rgba(236, 72, 153, 0.55), rgba(124, 58, 237, 0.55)); }
+        .loop-action-count { font-size: 10px; font-weight: 800; margin-top: 1px; color: #fff; }
+        .loop-menu-wrap { position: relative; }
+        .loop-menu-dropdown { display: none; position: absolute; right: 48px; bottom: 0; min-width: 170px; background: var(--bg-panel); border: 1px solid var(--cyan); border-radius: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75); z-index: 95; overflow: hidden; }
+        .loop-menu-dropdown.open { display: block; }
+        .loop-menu-dropdown button { width: 100%; background: none; border: none; border-bottom: 1px solid var(--border); color: var(--text-main); padding: 10px 12px; text-align: left; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .loop-menu-dropdown button.danger-item { color: var(--danger); }
+
+        /* Profile */
+        .hybrid-profile-card { max-width: 470px; margin: 0 auto 14px auto; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px; overflow: visible; position: relative; }
+        .discord-banner { height: 95px; width: 100%; position: relative; background: var(--banner-grad); background-size: cover; background-position: center; border-radius: 20px 20px 0 0; }
+        .banner-edit-btn { position: absolute; top: 9px; right: 9px; background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-main); border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .hybrid-avatar-row { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 15px; margin-top: -40px; position: relative; z-index: 4; }
+        .discord-avatar-wrap { position: relative; width: 82px; height: 82px; cursor: pointer; flex-shrink: 0; }
+        .discord-avatar-wrap img { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; border: 4px solid var(--bg-panel); background: var(--bg-input); box-shadow: 0 0 0 2px var(--cyan); }
+        .discord-status-dot { position: absolute; bottom: 2px; right: 2px; background: var(--bg-panel); border: 2px solid var(--primary); color: var(--text-main); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px; }
+        .hybrid-top-btns { display: flex; gap: 6px; padding-bottom: 4px; flex-wrap: wrap; position: relative; }
+        .profile-plus-wrap { position: relative; display: inline-block; z-index: 25; }
+        .profile-plus-btn { width: 34px; height: 34px; border-radius: 999px; background: linear-gradient(135deg, var(--primary), var(--cyan)); color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.35); font-size: 19px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .profile-plus-menu { display: none; position: absolute; right: 0; top: calc(100% + 6px); min-width: 190px; background: var(--bg-panel); border: 1.5px solid var(--cyan); border-radius: 14px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72); z-index: 120; overflow: hidden; }
+        .profile-plus-menu.open { display: block; }
+        .profile-plus-menu button { width: 100%; background: none; border: none; border-bottom: 1px solid var(--border); color: var(--text-main); padding: 11px 13px; text-align: left; font-size: 12.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+
+        .hybrid-identity { padding: 10px 15px 12px 15px; }
+        .hybrid-handle-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .hybrid-handle { font-size: 17px; font-weight: 900; }
+        .discord-status-bubble { display: inline-block; margin-top: 6px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px 12px 12px 2px; padding: 6px 10px; font-size: 12px; }
+        .hybrid-realms-line { font-size: 11.5px; color: var(--cyan); font-weight: 700; margin-top: 6px; }
+        .hybrid-bio-text { font-size: 13px; margin-top: 6px; line-height: 1.45; white-space: pre-wrap; }
+        .ig-stats-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg-soft); padding: 9px 6px; text-align: center; }
+        .ig-stat strong { display: block; font-size: 14.5px; }
+        .ig-stat span { font-size: 10.5px; color: var(--text-muted); }
+        .profile-sub-switcher { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); }
+        .p-sub-btn { padding: 9px 6px; background: none; border: none; border-bottom: 2.5px solid transparent; color: var(--text-muted); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+        .p-sub-btn.active { color: var(--text-main); border-bottom-color: var(--cyan); }
+        .profile-section-body { padding: 13px 15px; }
+        .highlights-row { display: flex; gap: 12px; overflow-x: auto; padding: 4px 0 8px 0; }
+        .highlight-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; flex-shrink: 0; }
+        .highlight-circle { width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--warning); padding: 2.5px; margin-bottom: 4px; background: var(--bg-soft); }
+        .highlight-circle img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .highlight-item span { font-size: 10.5px; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ig-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .ig-grid-tile { aspect-ratio: 1 / 1; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 6px; text-align: center; font-size: 11px; }
+        .ig-grid-tile img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+
+        /* CUSTOM ABOUT ID CARD */
+        .about-id-hero {
+            background: linear-gradient(135deg, rgba(124,58,237,0.18), rgba(6,182,212,0.14));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+        .about-id-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .about-id-top img {
+            width: 54px; height: 54px; border-radius: 50%;
+            object-fit: cover; border: 2.5px solid var(--cyan);
+        }
+        .about-stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .about-stat-tile {
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 9px 10px;
+        }
+        .about-stat-tile .lbl {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .about-stat-tile .val {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-top: 3px;
+        }
+
+        /* NEXUS tabs */
+        .nexus-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: var(--bg-panel);
+            padding: 6px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+        .nexus-tab-btn {
+            background: none; border: none; color: var(--text-muted);
+            padding: 9px 6px; border-radius: 10px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+        }
+        .nexus-tab-btn.active { background: linear-gradient(135deg, var(--primary), var(--cyan)); color: #fff; }
+
+        /* Big Instagram DM */
+        #nexus-pane-chat .dm-instagram-shell {
+            background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px;
+            display: flex; flex-direction: column; height: 68vh; min-height: 430px; overflow: hidden;
+        }
+        .dm-insta-top { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--bg-soft); }
+        .notes-tray { display: flex; gap: 12px; padding: 10px 12px; overflow-x: auto; border-bottom: 1px solid var(--border); background: var(--bg-soft); align-items: flex-start; }
+        .note-bubble-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; flex-shrink: 0; width: 68px; }
+        .note-bubble-text { background: var(--bg-input); border: 1px solid var(--cyan); border-radius: 14px; padding: 4px 7px; font-size: 9.5px; color: var(--text-main); text-align: center; max-width: 68px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+        .note-avatar-ring { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--primary); padding: 2px; }
+        .note-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .note-song-tag { font-size: 8.5px; color: var(--cyan); max-width: 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .dm-inbox-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+        .dm-inbox-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--border); cursor: pointer; }
+        .dm-inbox-row img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+        .dm-active-thread { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+        .dm-active-thread.open { display: flex; }
+        .dm-composer-big { padding: 10px; border-top: 1px solid var(--border); background: var(--bg-soft); display: flex; gap: 6px; align-items: center; }
+        .dm-composer-big input[type="text"] { margin-bottom: 0; border-radius: 999px; }
+        .dm-row { display: flex; gap: 8px; max-width: 85%; }
+        .dm-row.me { align-self: flex-end; flex-direction: row-reverse; }
+        .dm-row.them { align-self: flex-start; }
+        .dm-row img.dm-av { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+        .dm-bubble { padding: 9px 13px; border-radius: 16px; font-size: 13.5px; line-height: 1.4; word-break: break-word; }
+        .dm-row.me .dm-bubble { background: linear-gradient(135deg, var(--primary), var(--cyan)); color: #fff; border-bottom-right-radius: 4px; }
+        .dm-row.them .dm-bubble { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); border-bottom-left-radius: 4px; }
+        .dm-meta { font-size: 9.5px; opacity: 0.75; margin-top: 3px; }
+
+        /* Groups */
+        .group-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; cursor: pointer; }
+        .group-avatar { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; background: rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 18px; }
+        #group-chat-modal { position: fixed; inset: 0; background: var(--bg-main); z-index: 335; display: none; flex-direction: column; }
+        #group-chat-modal.active { display: flex; }
+        .group-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: var(--bg-panel); border-bottom: 1px solid var(--border); }
+        .group-chat-stream { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; max-width: 820px; width: 100%; margin: 0 auto; }
+
+        /* Settings Hub */
+        #settings-hub-modal { position: fixed; inset: 0; background: var(--bg-main); z-index: 350; display: none; flex-direction: column; }
+        #settings-hub-modal.active { display: flex; }
+        .settings-hub-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--bg-panel); border-bottom: 1px solid var(--border); }
+        .settings-hub-body { flex: 1; overflow-y: auto; padding: 14px; max-width: 560px; width: 100%; margin: 0 auto; }
+        .settings-group-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--cyan); margin: 14px 0 6px 4px; }
+        .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; margin-bottom: 8px; cursor: pointer; }
+        .settings-row-left { display: flex; align-items: center; gap: 11px; flex: 1; }
+        .settings-row-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); }
+        .settings-row-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+        .settings-badge-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--ehh-btn-grad); border: 1px solid rgba(6, 182, 212, 0.35); display: flex; align-items: center; justify-content: center; }
+        #settings-sub-view { display: none; flex-direction: column; flex: 1; overflow-y: auto; padding: 14px; max-width: 560px; width: 100%; margin: 0 auto; }
+
+        /* Story & Modals */
+        #story-viewer { position: fixed; inset: 0; background: #000; z-index: 320; display: none; flex-direction: column; }
+        #story-viewer.active { display: flex; }
+        .story-header { width: 100%; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; color: #fff; z-index: 3; }
+        .story-body { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; overflow: hidden; }
+        .story-body img { max-width: 100%; max-height: 76vh; object-fit: contain; }
+        .story-bottom-bar { padding: 10px 14px 16px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); z-index: 4; }
+
+        .sheet-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(4px); z-index: 340; display: none; align-items: center; justify-content: center; padding: 14px; }
+        .sheet-modal.active { display: flex; }
+        .sheet-card { background: var(--bg-panel); width: 100%; max-width: 460px; max-height: 86vh; border-radius: 18px; border: 1px solid var(--border); display: flex; flex-direction: column; padding: 16px; overflow-y: auto; }
+
+        #photo-viewer, #friend-profile-modal, #vault-viewer, #search-overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.94);
+            z-index: 315; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+        }
+        #photo-viewer.active, #friend-profile-modal.active, #vault-viewer.active, #search-overlay.active { display: flex; }
+        .photo-viewer-img { max-width: 92vw; max-height: 76vh; border-radius: 14px; object-fit: contain; }
+
+        .hidden-input { display: none; }
+        .search-drawer-inner { width: 100%; max-width: 480px; max-height: 86vh; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; }
+    </style>
+</head>
+<body>
+    <div id="toast-container"></div>
+
+    <!-- Auth screen -->
+    <div id="auth-screen" class="screen active">
+        <div class="auth-container">
+            <div class="form-box" id="login-box">
+                <h2>Log In to ehh</h2>
+                <form onsubmit="handleLogin(event)">
+                    <input type="text" id="login-user" placeholder="Username" required>
+                    <input type="password" id="login-pass" placeholder="Password" required>
+                    <button type="submit" class="btn">Log In</button>
+                </form>
+                <div style="text-align:right; margin-top:8px;">
+                    <span style="font-size:12px; color:var(--cyan); cursor:pointer; font-weight:700;" onclick="openForgotModal()">Forgot password?</span>
+                </div>
+                <div class="toggle-text">No account? <span onclick="toggleAuth()">Sign Up</span></div>
+            </div>
+
+            <div class="form-box" id="signup-box" style="display: none;">
+                <h2>Create Account</h2>
+                <form onsubmit="handleSignupStart(event)">
+                    <select id="signup-method" onchange="toggleSignupMethod()" style="margin-bottom:10px;">
+                        <option value="email">Sign up with Email / Gmail</option>
+                        <option value="phone">Sign up with Phone Number</option>
+                    </select>
+                    <input type="text" id="signup-user" placeholder="Unique Username (3-20 chars)" required>
+                    <div id="signup-email-wrap">
+                        <input type="email" id="signup-email" placeholder="Gmail / Email Address">
+                    </div>
+                    <div id="signup-phone-wrap" style="display:none;">
+                        <input type="tel" id="signup-phone" placeholder="Mobile number with country code">
+                    </div>
+                    <input type="password" id="signup-pass" placeholder="Password (min 8 chars)" minlength="8" required>
+                    <button type="submit" class="btn">Send Verification Code</button>
+                </form>
+                <div class="toggle-text" style="font-size:11px;">By signing up you agree to our <a href="privacy.html" style="color:var(--cyan)">Privacy Policy</a></div>
+                <div class="toggle-text">Have an account? <span onclick="toggleAuth()">Log In</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM FORGOT PASSWORD MODAL (Replaces prompt()) -->
+    <div id="forgot-modal" class="sheet-modal">
+        <div class="sheet-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong style="font-size:15.5px;">🔑 Recover ehh Account</strong>
+                <button type="button" onclick="closeForgotModal()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <div id="forgot-step-1">
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Enter your username to receive a reset code.</p>
+                <input type="text" id="forgot-username-input" placeholder="Enter @username">
+                <div style="display:flex; gap:8px; margin-top:6px;">
+                    <button type="button" class="btn btn-sm btn-cyan" style="flex:1;" onclick="sendForgotCode()">Send Reset Code</button>
+                    <button type="button" class="btn btn-sm btn-ghost" onclick="closeForgotModal()">Cancel</button>
+                </div>
+            </div>
+            <div id="forgot-step-2" style="display:none;">
+                <p id="forgot-code-desc" style="font-size:12px; color:var(--text-muted); margin-bottom:8px;"></p>
+                <input type="text" id="forgot-otp-input" placeholder="Enter 6-digit code" maxlength="6">
+                <input type="password" id="forgot-new-pass-input" placeholder="New Password (min 8 chars)">
+                <div style="display:flex; gap:8px; margin-top:4px;">
+                    <button type="button" class="btn btn-sm btn-cyan" style="flex:1;" onclick="confirmForgotReset()">Reset Password</button>
+                    <button type="button" class="btn btn-sm btn-ghost" onclick="closeForgotModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OTP MODAL FOR SIGNUP -->
+    <div id="otp-modal" class="sheet-modal">
+        <div class="sheet-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong id="otp-modal-title">Verify Code</strong>
+                <button type="button" onclick="closeOtpModal()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <p id="otp-modal-desc" style="font-size:12px; color:var(--text-muted); margin-bottom:8px; line-height:1.4;"></p>
+            <input type="text" id="otp-input" placeholder="Enter 6-digit code" maxlength="6">
+            <div style="display:flex; gap:8px; margin-top:6px;">
+                <button type="button" class="btn btn-sm btn-cyan" style="flex:1;" onclick="verifyOtpFlow()">Verify &amp; Continue</button>
+                <button type="button" class="btn btn-sm btn-ghost" onclick="closeOtpModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Realm selection -->
+    <div id="selection-screen" class="screen">
+        <div class="realm-center-shell">
+            <h1 style="font-size:24px;">Pick Your ehh Realms</h1>
+            <p style="color:var(--text-muted); font-size:13px; max-width:300px;">Choose up to 3 communities that match your vibe.</p>
+            <button type="button" class="big-community-trigger" onclick="openCommunityPickerModal()">Choose Communities</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="skipRealmsForThreeDays()">Skip for 3 Days</button>
+        </div>
+    </div>
+
+    <!-- Main dashboard -->
+    <div id="dashboard-screen" class="screen">
+        <div class="top-bar">
+            <div class="logo">ehh</div>
+            <div class="top-actions">
+                <button type="button" class="xp-pill" id="nav-streak" onclick="openSettingsHub()">🔥 1d • ⚡ 25 XP</button>
+            </div>
+        </div>
+
+        <div class="stories-bar" id="stories-bar" style="display:none;"></div>
+        <input type="file" id="story-upload-input" class="hidden-input" accept="image/*" onchange="handleStoryUpload(event)">
+
+        <div class="main-content">
+            <!-- ZONE TAB -->
+            <div id="tab-trending">
+                <div class="zone-top-row">
+                    <div style="flex:1; min-width:0;">
+                        <strong id="realm-hub-title" style="font-size:17px;">Zone</strong>
+                        <div id="realm-hub-desc" style="font-size:11.5px; color:var(--text-muted);"></div>
+                    </div>
+                    <button type="button" class="zone-search-btn" onclick="openSearchOverlay()" title="Search & Friend Suggestions">🔍</button>
+                    <select id="realm-hub-switcher" style="width:auto; margin-bottom:0; padding:6px 8px; font-size:11.5px;" onchange="selectActiveRealmHub(this.value)"></select>
+                </div>
+
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+                    <div class="filter-pills" id="realm-filter-pills" style="display:flex; gap:6px; overflow-x:auto; flex:1;"></div>
+                    <button type="button" class="ehh-post-btn" onclick="openCommunityPickerModal()">🌐 Hubs</button>
+                </div>
+
+                <div id="trending-feed"></div>
+            </div>
+
+            <!-- LOOPS TAB -->
+            <div id="tab-loops" style="display: none;">
+                <div class="loops-top-bar">
+                    <div class="filter-pills" id="loop-filter-pills" style="display:flex; gap:6px; overflow-x:auto; flex:1;"></div>
+                    <button type="button" class="ehh-post-btn" style="background:linear-gradient(135deg,var(--primary),var(--cyan)); color:#fff; border:none; padding:7px 13px;" onclick="openLoopModal()">+ Loop</button>
+                </div>
+                <div class="loops-full-container" id="shorts-feed"></div>
+            </div>
+
+            <!-- NEXUS TAB -->
+            <div id="tab-nexus" style="display: none;">
+                <div class="nexus-tabs">
+                    <button type="button" class="nexus-tab-btn active" id="nexus-tab-hive" onclick="switchNexusSub('hive')">🌐 Hive</button>
+                    <button type="button" class="nexus-tab-btn" id="nexus-tab-chat" onclick="switchNexusSub('chat')">💬 Chat</button>
+                    <button type="button" class="nexus-tab-btn" id="nexus-tab-groups" onclick="switchNexusSub('groups')">👥 Squads</button>
+                </div>
+
+                <!-- HIVE -->
+                <div id="nexus-pane-hive">
+                    <div class="panel-box" style="display:flex; flex-direction:column; height:64vh;">
+                        <h3 style="margin-bottom:8px;">Global Hive Stream</h3>
+                        <div id="global-messages" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
+                        <div style="display:flex; gap:6px;">
+                            <input type="text" id="global-input" placeholder="Broadcast to Global Hive..." style="margin-bottom:0;" onkeypress="if(event.key==='Enter') sendGlobalMsg()">
+                            <button type="button" class="btn btn-sm btn-cyan" onclick="sendGlobalMsg()">Send</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHAT -->
+                <div id="nexus-pane-chat" style="display:none;">
+                    <div class="dm-instagram-shell">
+                        <div class="dm-insta-top">
+                            <strong style="font-size:15px;">💬 Direct Messages</strong>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" class="ehh-post-btn" onclick="openNoteModal()">🎵 + Note</button>
+                                <button type="button" class="ehh-post-btn" onclick="openAddFriendModal()">+ Add</button>
+                            </div>
+                        </div>
+                        <div class="notes-tray" id="notes-tray"></div>
+                        <div class="dm-inbox-list" id="dm-inbox-list"></div>
+                        <div class="dm-active-thread" id="dm-active-thread">
+                            <div class="msg-thread-top" id="msg-thread-top"></div>
+                            <div class="msg-stream" id="dm-stream" style="flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:8px;"></div>
+                            <div class="dm-composer-big">
+                                <input type="file" id="dm-img-upload" class="hidden-input" accept="image/*" onchange="handleDmImageUpload(event)">
+                                <button type="button" class="ehh-post-btn" onclick="document.getElementById('dm-img-upload').click()">📷</button>
+                                <input type="text" id="dm-composer-input" placeholder="Message..." onkeypress="if(event.key==='Enter') sendDmMessage()">
+                                <button type="button" class="btn btn-sm btn-cyan" onclick="sendDmMessage()">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GROUPS -->
+                <div id="nexus-pane-groups" style="display:none;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px;">
+                        <button type="button" class="btn btn-ghost" onclick="showTopicPanel('create')">➕ Create</button>
+                        <button type="button" class="btn btn-ghost" onclick="showTopicPanel('join')">🔑 Join</button>
+                        <button type="button" class="btn btn-ghost" onclick="randomGroup()">🎲 Warp</button>
+                    </div>
+                    <div class="panel-box" id="panel-create" style="display:none;">
+                        <input type="text" id="create-topic-name" placeholder="Group name...">
+                        <button type="button" class="btn" onclick="createGroup()">Create Group</button>
+                    </div>
+                    <div class="panel-box" id="panel-join" style="display:none;">
+                        <input type="text" id="join-topic-code" placeholder="Group code e.g. ANM-482">
+                        <button type="button" class="btn" onclick="joinGroupByCode()">Join Group</button>
+                    </div>
+                    <div class="group-list" id="my-groups-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+            </div>
+
+            <!-- ME PROFILE TAB -->
+            <div id="tab-profile" style="display: none;">
+                <div class="hybrid-profile-card">
+                    <div class="discord-banner" id="profile-banner-bg">
+                        <button type="button" class="banner-edit-btn" onclick="document.getElementById('profile-banner-upload').click()">🖼️ Cover</button>
+                        <input type="file" id="profile-banner-upload" class="hidden-input" accept="image/*" onchange="previewBanner(event)">
+                    </div>
+
+                    <div class="hybrid-avatar-row">
+                        <div class="discord-avatar-wrap" onclick="openMyPhotoViewer()">
+                            <img id="profile-pic-display" src="" alt="Profile">
+                            <div class="discord-status-dot" id="profile-mood-dot">🔥</div>
+                        </div>
+                        <input type="file" id="profile-pic-upload" class="hidden-input" accept="image/*" onchange="previewImage(event)">
+
+                        <div class="hybrid-top-btns">
+                            <div class="profile-plus-wrap">
+                                <button type="button" class="profile-plus-btn" onclick="toggleProfilePlusMenu(event)">+</button>
+                                <div class="profile-plus-menu" id="profile-plus-menu">
+                                    <button type="button" onclick="openCreateFromPlus('drop')">📝 Add Drop</button>
+                                    <button type="button" onclick="openCreateFromPlus('loop')">🌀 Add Loop</button>
+                                    <button type="button" onclick="openCreateFromPlus('spark')">✨ Add Spark</button>
+                                    <button type="button" onclick="openCreateFromPlus('vault')">📌 Add Vault</button>
+                                </div>
+                            </div>
+                            <button type="button" class="ehh-post-btn" onclick="openSettingsHub()">⚙️ Settings</button>
+                        </div>
+                    </div>
+
+                    <div class="hybrid-identity">
+                        <div class="hybrid-handle-row">
+                            <span class="hybrid-handle" id="profile-username">@User</span>
+                            <span class="ehh-post-btn" id="profile-xp-badge">⚡ 25 XP</span>
+                            <span class="ehh-post-btn" id="profile-level-badge">🌱 Lv.1 Spark</span>
+                        </div>
+                        <div class="discord-status-bubble" id="profile-status-bubble">💬 Grinding in ehh</div>
+                        <div class="hybrid-realms-line" id="profile-communities"></div>
+                        <p class="hybrid-bio-text" id="profile-bio-preview"></p>
+                    </div>
+
+                    <div class="ig-stats-strip">
+                        <div class="ig-stat"><strong id="ig-stat-drops">0</strong><span>Drops</span></div>
+                        <div class="ig-stat"><strong id="ig-stat-loops">0</strong><span>Loops</span></div>
+                        <div class="ig-stat"><strong id="ig-stat-following">0</strong><span>Friend Links</span></div>
+                        <div class="ig-stat"><strong id="ig-stat-followers">0</strong><span>Circles</span></div>
+                    </div>
+
+                    <div class="profile-sub-switcher">
+                        <button type="button" class="p-sub-btn active" id="psub-grid" onclick="switchProfileSub('grid')">🧱 Matrix</button>
+                        <button type="button" class="p-sub-btn" id="psub-about" onclick="switchProfileSub('about')">🪪 About ID</button>
+                        <button type="button" class="p-sub-btn" id="psub-vaults" onclick="switchProfileSub('vaults')">📌 Vaults</button>
+                    </div>
+
+                    <div class="profile-section-body" id="psec-grid">
+                        <div class="ig-grid-3" id="profile-media-grid"></div>
+                    </div>
+
+                    <!-- REDESIGNED ABOUT ID TAB (No Origin/Gmail/Mobile text) -->
+                    <div class="profile-section-body" id="psec-about" style="display:none;">
+                        <div id="about-id-summary"></div>
+                        <div class="panel-box">
+                            <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">📍 LOCATION &amp; VIBE</div>
+                            <div id="discord-loc-mood" style="font-size:13px; font-weight:700;"></div>
+                        </div>
+                        <div class="panel-box">
+                            <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">🎂 BIRTH DATE</div>
+                            <div id="discord-dob-text" style="font-size:13px; font-weight:700;">Not set</div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section-body" id="psec-vaults" style="display:none;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-size:12px; color:var(--text-muted);">Tap a Vault for Views &amp; Likes</span>
+                            <button type="button" class="ehh-post-btn" onclick="openVaultCreateModal()">+ Add Vault</button>
+                        </div>
+                        <div class="highlights-row" id="profile-highlights-row"></div>
+                    </div>
+                </div>
+
+                <div class="panel-box" id="profile-drop-composer" style="max-width:470px; margin:0 auto 14px auto; display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <strong>📝 Create a New Drop</strong>
+                        <button type="button" onclick="document.getElementById('profile-drop-composer').style.display='none'" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">✖</button>
+                    </div>
+                    <textarea id="new-post-text" placeholder="Share a Drop with your realms..."></textarea>
+                    <input type="file" id="post-media-input" accept="image/*" style="padding:7px; font-size:11.5px;">
+                    <select id="new-post-realm"></select>
+                    <button type="button" class="btn btn-cyan" onclick="createPost()">Publish Drop</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom nav -->
+        <div class="bottom-dock">
+            <button type="button" class="dock-btn active" id="dock-trending" onclick="switchTab('trending', this)">
+                <span class="ehh-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2c3 4 6 6.5 6 11a6 6 0 1 1-12 0c0-2.5 1.2-4.5 2.5-6-.2 2 .8 3 2 3-1-2.5.5-5.5 1.5-8z"/></svg></span>
+                <span>Zone</span>
+            </button>
+            <button type="button" class="dock-btn" id="dock-loops" onclick="switchTab('loops', this)">
+                <span class="ehh-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span>
+                <span>Loops</span>
+            </button>
+            <button type="button" class="dock-plus-btn" onclick="openQuickCreateSheet()" title="Create">+</button>
+            <button type="button" class="dock-btn" id="dock-nexus" onclick="switchTab('nexus', this)">
+                <span class="ehh-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+                <span>Nexus</span>
+            </button>
+            <button type="button" class="dock-btn" id="dock-profile" onclick="switchTab('profile', this)">
+                <span class="ehh-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                <span>Me</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- SEARCH OVERLAY -->
+    <div id="search-overlay" onclick="if(event.target===this) closeSearchOverlay()">
+        <div class="search-drawer-inner">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>🔍 Search &amp; Find Friends</strong>
+                <button type="button" onclick="closeSearchOverlay()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <input type="text" id="overlay-search-input" placeholder="Search @username or drops..." oninput="renderSearchOverlayResults()">
+            <div id="overlay-search-results" style="overflow-y:auto; display:flex; flex-direction:column; gap:8px; flex:1;"></div>
+        </div>
+    </div>
+
+    <!-- QUICK CREATE SHEET -->
+    <div id="quick-create-modal" class="sheet-modal" onclick="if(event.target===this) closeQuickCreateSheet()">
+        <div class="sheet-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>Create on ehh</strong>
+                <button type="button" onclick="closeQuickCreateSheet()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <button type="button" class="btn btn-cyan" onclick="closeQuickCreateSheet(); openLoopModal();">🌀 Create Loop (Reel)</button>
+                <button type="button" class="btn btn-ghost" onclick="closeQuickCreateSheet(); switchTab('profile', document.getElementById('dock-profile')); setTimeout(()=>openCreateFromPlus('drop'), 150);">📝 Create Drop</button>
+                <button type="button" class="btn btn-ghost" onclick="closeQuickCreateSheet(); document.getElementById('story-upload-input').click();">✨ Upload Spark</button>
+                <button type="button" class="btn btn-ghost" onclick="closeQuickCreateSheet(); openVaultCreateModal();">📌 Add Vault Highlight</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTE WITH SONG MODAL -->
+    <div id="note-modal" class="sheet-modal" onclick="if(event.target===this) closeNoteModal()">
+        <div class="sheet-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>🎵 Share Signal Note with Song</strong>
+                <button type="button" onclick="closeNoteModal()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <label style="font-size:11.5px; color:var(--text-muted);">Note Text</label>
+            <input type="text" id="note-text-input" placeholder="What's on your mind?" maxlength="60">
+            <label style="font-size:11.5px; color:var(--text-muted);">Attach Song (Title / Artist)</label>
+            <input type="text" id="note-song-input" placeholder="e.g., Shape of You • Ed Sheeran">
+            <div style="display:flex; gap:8px; margin-top:8px;">
+                <button type="button" class="btn btn-sm btn-cyan" style="flex:1;" onclick="saveNoteWithSong()">Post Note</button>
+                <button type="button" class="btn btn-sm btn-ghost" onclick="closeNoteModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GROUP CHAT MODAL -->
+    <div id="group-chat-modal">
+        <div class="group-top" id="group-chat-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button type="button" onclick="closeGroupChatModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">←</button>
+                <div class="group-avatar" id="group-chat-avatar">G</div>
+                <div>
+                    <strong id="group-chat-title" style="font-size:15px; color:#fff;">Group</strong>
+                    <div id="group-chat-code" style="font-size:10.5px; color:rgba(255,255,255,0.85); cursor:pointer;" onclick="copyGroupCode()">Code: ---</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="ehh-post-btn" style="background:rgba(0,0,0,0.35); color:#fff;" onclick="openGroupMembersModal()">👥 Roster</button>
+                <button type="button" class="ehh-post-btn" style="background:rgba(0,0,0,0.35); color:#fff;" onclick="openEditGroupModal()">🎨 Customize</button>
+            </div>
+        </div>
+        <div class="group-chat-stream" id="group-chat-stream"></div>
+        <div class="dm-composer-big" style="max-width:820px; margin:0 auto; width:100%;">
+            <input type="file" id="group-media-input" class="hidden-input" accept="image/*" onchange="handleGroupMediaUpload(event)">
+            <button type="button" class="ehh-post-btn" onclick="document.getElementById('group-media-input').click()">📷</button>
+            <input type="text" id="group-chat-input" placeholder="Message your squad..." onkeypress="if(event.key==='Enter') sendGroupChatMsg()">
+            <button type="button" class="btn btn-sm btn-cyan" onclick="sendGroupChatMsg()">Send</button>
+        </div>
+    </div>
+
+    <!-- GROUP MEMBERS MODAL -->
+    <div id="group-members-modal" class="sheet-modal" onclick="if(event.target===this) closeGroupMembersModal()">
+        <div class="sheet-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>👥 Squad Roster &amp; Roles</strong>
+                <button type="button" onclick="closeGroupMembersModal()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:10px;">
+                <input type="text" id="group-add-member-input" placeholder="Add member @username" style="margin-bottom:0; flex:1;">
+                <button type="button" class="btn btn-sm btn-cyan" onclick="addMemberToCurrentGroup()">+ Add</button>
+            </div>
+            <div id="group-members-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+    </div>
+
+    <!-- EDIT GROUP MODAL -->
+    <div id="edit-group-modal" class="sheet-modal" onclick="if(event.target===this) closeEditGroupModal()">
+        <div class="sheet-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>🎨 Customize Squad</strong>
+                <button type="button" onclick="closeEditGroupModal()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <label style="font-size:11.5px; color:var(--text-muted);">Squad Name</label>
+            <input type="text" id="edit-group-name-input">
+            <label style="font-size:11.5px; color:var(--text-muted);">Squad Photo</label>
+            <input type="file" id="edit-group-pic-input" accept="image/*" style="padding:7px; font-size:11.5px; margin-bottom:10px;">
+            <label style="font-size:11.5px; color:var(--text-muted);">Background Theme</label>
+            <select id="edit-group-theme-input" style="margin-bottom:12px;">
+                <option value="linear-gradient(135deg,#4c1d95,#7c3aed,#06b6d4)">Neon Cyan-Purple</option>
+                <option value="linear-gradient(135deg,#831843,#ec4899,#f59e0b)">Sunset Pink-Gold</option>
+                <option value="linear-gradient(135deg,#064e3b,#10b981,#06b6d4)">Emerald Ocean</option>
+                <option value="linear-gradient(135deg,#7f1d1d,#ef4444,#f97316)">Crimson Flame</option>
+            </select>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-sm btn-cyan" style="flex:1;" onclick="saveGroupCustomization()">Save</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="deleteCurrentGroup()">Delete Squad</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD FRIEND MODAL -->
+    <div id="add-friend-modal" class="sheet-modal" onclick="if(event.target===this) closeAddFriendModal()">
+        <div class="sheet-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>Add Friend to Chat</strong>
+                <button type="button" onclick="closeAddFriendModal()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <input type="text" id="modal-add-friend-input" placeholder="@username">
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-sm btn-cyan" style="flex:1;" onclick="confirmAddFriendFromModal()">Add &amp; Chat</button>
+                <button type="button" class="btn btn-sm btn-ghost" onclick="closeAddFriendModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD VAULT MODAL -->
+    <div id="vault-create-modal" class="sheet-modal" onclick="if(event.target===this) closeVaultCreateModal()">
+        <div class="sheet-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>📌 Create New Vault</strong>
+                <button type="button" onclick="closeVaultCreateModal()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <input type="text" id="vault-name-input" placeholder="Vault name">
+            <input type="file" id="vault-cover-input" accept="image/*" style="padding:7px; font-size:11.5px;">
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-sm btn-cyan" style="flex:1;" onclick="confirmCreateVault()">Pin Vault</button>
+                <button type="button" class="btn btn-sm btn-ghost" onclick="closeVaultCreateModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CREATE LOOP MODAL -->
+    <div id="loop-create-modal" class="sheet-modal" onclick="if(event.target===this) closeLoopModal()">
+        <div class="sheet-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>🌀 Create New Loop</strong>
+                <button type="button" onclick="closeLoopModal()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <textarea id="loop-caption-input" placeholder="Loop caption..."></textarea>
+            <input type="file" id="loop-media-input" accept="image/*,video/*" style="padding:7px; font-size:11.5px;">
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-sm btn-cyan" style="flex:1;" onclick="confirmCreateLoop()">Publish Loop</button>
+                <button type="button" class="btn btn-sm btn-ghost" onclick="closeLoopModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMUNITIES MODAL -->
+    <div id="communities-list-modal" class="sheet-modal" onclick="if(event.target===this) closeCommunityPickerModal()">
+        <div class="sheet-card" style="max-width:520px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <strong>🌐 Pick Your Communities</strong>
+                <button type="button" onclick="closeCommunityPickerModal()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <div id="communities-modal-count" style="font-size:12.5px; font-weight:800; color:var(--cyan); margin-bottom:10px;">0 / 3 Selected</div>
+            <div class="community-picker-grid" id="communities-modal-grid"></div>
+            <div style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end;">
+                <button type="button" class="btn btn-sm btn-ghost" onclick="closeCommunityPickerModal()">Cancel</button>
+                <button type="button" class="btn btn-sm btn-cyan" onclick="saveCommunitiesFromModal()">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS HUB -->
+    <div id="settings-hub-modal">
+        <div class="settings-hub-header">
+            <button type="button" onclick="closeSettingsHub()" style="background:none; border:none; color:var(--text-main); font-size:20px; cursor:pointer;">←</button>
+            <strong id="settings-hub-title" style="font-size:16px;">Settings &amp; Safety</strong>
+        </div>
+
+        <div class="settings-hub-body" id="settings-main-list">
+            <div class="settings-group-title">About My ID</div>
+            <div class="settings-row" onclick="openSettingsSub('about_id')">
+                <div class="settings-row-left">
+                    <div class="settings-badge-ico">🪪</div>
+                    <div><div class="settings-row-title">About ehh ID</div><div class="settings-row-sub">ID creation date, account age, rank</div></div>
+                </div>
+                <span style="color:var(--text-muted);">›</span>
+            </div>
+
+            <div class="settings-group-title">Profile &amp; Presence</div>
+            <div class="settings-row" onclick="openSettingsSub('profile')">
+                <div class="settings-row-left">
+                    <div class="settings-badge-ico">👤</div>
+                    <div><div class="settings-row-title">Profile Signal</div><div class="settings-row-sub">Bio, mood, location</div></div>
+                </div>
+                <span style="color:var(--text-muted);">›</span>
+            </div>
+            <div class="settings-row" onclick="openSettingsSub('communities')">
+                <div class="settings-row-left">
+                    <div class="settings-badge-ico">🌐</div>
+                    <div><div class="settings-row-title">Communities &amp; Themes</div><div class="settings-row-sub">Switch realms &amp; sync site theme</div></div>
+                </div>
+                <span style="color:var(--text-muted);">›</span>
+            </div>
+
+            <div class="settings-group-title">Privacy &amp; Safety</div>
+            <div class="settings-row" onclick="openSettingsSub('privacy')">
+                <div class="settings-row-left">
+                    <div class="settings-badge-ico">🛡️</div>
+                    <div><div class="settings-row-title">Privacy &amp; Safety Center</div><div class="settings-row-sub">Blocked users, abuse filter</div></div>
+                </div>
+                <span style="color:var(--text-muted);">›</span>
+            </div>
+
+            <div class="settings-group-title">Account &amp; App</div>
+            <div class="settings-row" onclick="openSettingsSub('account')">
+                <div class="settings-row-left">
+                    <div class="settings-badge-ico">🔐</div>
+                    <div><div class="settings-row-title">Account Center</div><div class="settings-row-sub">Username, password</div></div>
+                </div>
+                <span style="color:var(--text-muted);">›</span>
+            </div>
+            <div class="settings-row" onclick="openSettingsSub('appearance')">
+                <div class="settings-row-left">
+                    <div class="settings-badge-ico">🎨</div>
+                    <div><div class="settings-row-title">Appearance</div><div class="settings-row-sub">Gold Light Mode / Dark</div></div>
+                </div>
+                <span style="color:var(--text-muted);">›</span>
+            </div>
+
+            <div style="margin-top:16px;">
+                <button type="button" class="btn btn-danger" onclick="closeSettingsHub(); logout();">Log Out</button>
+            </div>
+        </div>
+
+        <div id="settings-sub-view"></div>
+    </div>
+
+    <!-- Spark Viewer -->
+    <div id="story-viewer">
+        <div class="story-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <img id="story-viewer-avatar" src="" alt="" style="width:38px; height:38px; border-radius:50%; object-fit:cover; border:2px solid #fff;">
+                <div>
+                    <div id="story-viewer-name" style="font-weight:800; font-size:14px;">User</div>
+                </div>
+            </div>
+            <button type="button" onclick="closeStoryViewer()" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">✖</button>
+        </div>
+        <div class="story-body" onclick="nextStory()">
+            <img id="story-viewer-img" src="" alt="" style="display:none;">
+            <div id="story-viewer-text" style="font-size:20px; font-weight:800; color:#fff; padding:24px; text-align:center;"></div>
+        </div>
+        <div class="story-bottom-bar">
+            <button type="button" class="ehh-post-btn" style="background:rgba(255,255,255,0.14); color:#fff;" onclick="toggleSparkInsights()">
+                👁️ <span id="spark-view-count">0</span> Views • ❤️ <span id="spark-like-count">0</span> Likes
+            </button>
+            <button type="button" class="ehh-post-btn" style="background:linear-gradient(135deg,var(--primary),var(--cyan)); color:#fff; border:none;" onclick="saveCurrentSparkToVault()">
+                📌 Save to Vault
+            </button>
+        </div>
+    </div>
+
+    <!-- Spark Insights Modal -->
+    <div id="spark-insights-modal" class="sheet-modal" onclick="if(event.target===this) closeSparkInsights()">
+        <div class="sheet-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>📊 Spark Insights</strong>
+                <button type="button" onclick="closeSparkInsights()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <div class="panel-box">
+                <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">👁️ VIEWED BY</div>
+                <div id="spark-views-list"></div>
+            </div>
+            <div class="panel-box">
+                <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">❤️ LIKED BY</div>
+                <div id="spark-likes-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VAULT VIEWER -->
+    <div id="vault-viewer" onclick="if(event.target===this) closeVaultViewer()">
+        <div style="width:100%; max-width:420px; background:var(--bg-panel); border:1px solid var(--border); border-radius:20px; padding:16px; text-align:center;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong id="vault-viewer-title">Vault</strong>
+                <button type="button" onclick="closeVaultViewer()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <img id="vault-viewer-img" src="" style="width:100%; max-height:45vh; object-fit:contain; border-radius:14px; margin-bottom:10px; background:var(--bg-soft);">
+            <div style="display:flex; justify-content:space-around; margin-bottom:10px; background:var(--bg-soft); padding:8px; border-radius:12px;">
+                <span style="font-size:12.5px; font-weight:800;">👁️ Views: <span id="vault-view-count">0</span></span>
+                <span style="font-size:12.5px; font-weight:800;">❤️ Likes: <span id="vault-like-count">0</span></span>
+            </div>
+            <div style="text-align:left; max-height:100px; overflow-y:auto; margin-bottom:10px; background:var(--bg-soft); padding:8px; border-radius:10px;">
+                <div id="vault-liked-users-list" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:center;">
+                <button type="button" class="btn btn-sm btn-cyan" onclick="likeCurrentVault()">❤️ Like</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="deleteCurrentVault()">🗑️ Delete</button>
+                <button type="button" class="btn btn-sm btn-ghost" onclick="closeVaultViewer()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Viewer -->
+    <div id="photo-viewer">
+        <div style="position:absolute; top:16px; left:16px; right:16px; display:flex; justify-content:space-between; align-items:center; color:#fff;">
+            <strong id="photo-viewer-name">@User</strong>
+            <button type="button" onclick="closePhotoViewer()" style="background:none; border:none; color:#fff; font-size:24px; cursor:pointer;">✖</button>
+        </div>
+        <img id="photo-viewer-img" class="photo-viewer-img" src="" alt="">
+        <div id="photo-viewer-actions" style="position:absolute; bottom:24px; display:flex; gap:8px;"></div>
+    </div>
+
+    <!-- Friend Profile Modal -->
+    <div id="friend-profile-modal" onclick="if(event.target===this) closeFriendProfile()">
+        <div style="width:100%; max-width:460px; max-height:86vh; overflow-y:auto; background:var(--bg-panel); border:1px solid var(--border); border-radius:20px; padding:16px;" id="friend-profile-content"></div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        const STORAGE_KEY = 'ehh_realm_hub_pro_v13';
+        let state = {
+            users: {},
+            currentUser: null,
+            posts: [],
+            loops: [],
+            groups: [],
+            stories: [],
+            globalMessages: [],
+            directMessages: {},
+            notes: {},
+            polls: [],
+            activeRealmFilter: 'All',
+            activeReelFeedMode: 'For You',
+            activeRealmHub: '',
+            storyViewerIndex: 0,
+            currentVaultId: null,
+            activeChatPartner: null,
+            activeGroupId: null,
+            hiddenLoopIds: [],
+            reportedLoopIds: [],
+            blockedUsers: [],
+            reportLog: [],
+            otpFlow: null,
+            forgotFlow: null,
+            settings: {
+                privateAccount: false,
+                safeModeFilter: true,
+                themeMode: 'dark'
+            }
+        };
+
+        const REALM_DATA = [
+            { id: 'anime', name: 'Anime', desc: 'Weebs, AMVs, manga panels, and episode talks.', bg: 'linear-gradient(135deg, #4a0e4e 0%, #ec4899 55%, #f59e0b 100%)', icon: '🎌', primary: '#ec4899', cyan: '#f59e0b', banner: 'linear-gradient(125deg, #4a0e4e, #ec4899, #f59e0b)' },
+            { id: 'memes', name: 'Memes', desc: 'Dank memes, relatable clips, and chaos.', bg: 'linear-gradient(135deg, #1f1c2c 0%, #f59e0b 55%, #ef4444 100%)', icon: '😂', primary: '#f59e0b', cyan: '#ef4444', banner: 'linear-gradient(125deg, #1f1c2c, #f59e0b, #ef4444)' },
+            { id: 'dev', name: 'Dev & Tech', desc: 'Code, tools, bugs, and build logs.', bg: 'linear-gradient(135deg, #0f172a 0%, #06b6d4 55%, #3b82f6 100%)', icon: '💻', primary: '#06b6d4', cyan: '#3b82f6', banner: 'linear-gradient(125deg, #0f172a, #06b6d4, #3b82f6)' },
+            { id: 'gaming', name: 'Gaming', desc: 'Clips, strats, and game nights.', bg: 'linear-gradient(135deg, #1e1b4b 0%, #7c3aed 55%, #22d3ee 100%)', icon: '🎮', primary: '#7c3aed', cyan: '#22d3ee', banner: 'linear-gradient(125deg, #1e1b4b, #7c3aed, #22d3ee)' },
+            { id: 'gym', name: 'Gym & Fitness', desc: 'Lifts, routines, and motivation.', bg: 'linear-gradient(135deg, #27060c 0%, #e11d48 55%, #f97316 100%)', icon: '💪', primary: '#e11d48', cyan: '#f97316', banner: 'linear-gradient(125deg, #27060c, #e11d48, #f97316)' },
+            { id: 'music', name: 'Music & Audio', desc: 'Beats, covers, and sound discovery.', bg: 'linear-gradient(135deg, #2e1065 0%, #d946ef 55%, #f43f5e 100%)', icon: '🎵', primary: '#d946ef', cyan: '#f43f5e', banner: 'linear-gradient(125deg, #2e1065, #d946ef, #f43f5e)' },
+            { id: 'art', name: 'Art & Design', desc: 'Sketches, UI shots, and creative dumps.', bg: 'linear-gradient(135deg, #042f2e 0%, #14b8a6 55%, #8b5cf6 100%)', icon: '🎨', primary: '#14b8a6', cyan: '#8b5cf6', banner: 'linear-gradient(125deg, #042f2e, #14b8a6, #8b5cf6)' },
+            { id: 'movies', name: 'Movies & Series', desc: 'Reviews, theories, and watchlists.', bg: 'linear-gradient(135deg, #1c1917 0%, #d97706 55%, #7c3aed 100%)', icon: '🎬', primary: '#d97706', cyan: '#7c3aed', banner: 'linear-gradient(125deg, #1c1917, #d97706, #7c3aed)' },
+            { id: 'food', name: 'Food & Cooking', desc: 'Recipes, street food, and kitchen wins.', bg: 'linear-gradient(135deg, #431407 0%, #f97316 55%, #eab308 100%)', icon: '🍜', primary: '#f97316', cyan: '#eab308', banner: 'linear-gradient(125deg, #431407, #f97316, #eab308)' },
+            { id: 'travel', name: 'Travel & Places', desc: 'Hidden spots, trips, and street views.', bg: 'linear-gradient(135deg, #082f49 0%, #0ea5e9 55%, #10b981 100%)', icon: '✈️', primary: '#0ea5e9', cyan: '#10b981', banner: 'linear-gradient(125deg, #082f49, #0ea5e9, #10b981)' },
+            { id: 'sports', name: 'Sports', desc: 'Match highlights, rants, and predictions.', bg: 'linear-gradient(135deg, #052e16 0%, #22c55e 55%, #06b6d4 100%)', icon: '⚽', primary: '#22c55e', cyan: '#06b6d4', banner: 'linear-gradient(125deg, #052e16, #22c55e, #06b6d4)' },
+            { id: 'fashion', name: 'Fashion & Style', desc: 'Fits, drops, and street style.', bg: 'linear-gradient(135deg, #31102f 0%, #ec4899 55%, #a855f7 100%)', icon: '👗', primary: '#ec4899', cyan: '#a855f7', banner: 'linear-gradient(125deg, #31102f, #ec4899, #a855f7)' },
+            { id: 'books', name: 'Books & Writing', desc: 'Quotes, drafts, and reading lists.', bg: 'linear-gradient(135deg, #1e1b4b 0%, #6366f1 55%, #ec4899 100%)', icon: '📚', primary: '#6366f1', cyan: '#ec4899', banner: 'linear-gradient(125deg, #1e1b4b, #6366f1, #ec4899)' },
+            { id: 'science', name: 'Science & Facts', desc: 'Space, biology, and cool discoveries.', bg: 'linear-gradient(135deg, #022c22 0%, #10b981 55%, #38bdf8 100%)', icon: '🔬', primary: '#10b981', cyan: '#38bdf8', banner: 'linear-gradient(125deg, #022c22, #10b981, #38bdf8)' }
+        ];
+
+        function createDefaultUser(username, extra = {}) {
+            return {
+                password: extra.password || '',
+                email: extra.email || '',
+                phone: extra.phone || '',
+                joinedAt: Date.now(),
+                location: '',
+                bio: '',
+                dob: '',
+                mood: '🔥 Grinding',
+                status: '💬 Grinding in ehh',
+                xp: 25,
+                streak: 1,
+                realms: ['anime', 'memes'],
+                following: [],
+                followers: [],
+                profilePic: '',
+                bannerPic: '',
+                highlights: []
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const saved = JSON.parse(raw);
+                    state = { ...state, ...saved };
+                    state.users = state.users || {};
+                    state.directMessages = state.directMessages || {};
+                    state.notes = state.notes || {};
+                    state.blockedUsers = state.blockedUsers || [];
+                    Object.keys(state.users).forEach(u => {
+                        if (!state.users[u].joinedAt) state.users[u].joinedAt = Date.now() - 86400000 * 3;
+                    });
+                }
+            } catch (e) {}
+            if (state.currentUser && !state.users[state.currentUser]) state.currentUser = null;
+            if (state.settings.themeMode === 'light') document.body.classList.add('theme-light');
+            else document.body.classList.remove('theme-light');
+        }
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        // ==================== XP & LEVEL ====================
+        function getLevelInfo(xp) {
+            const level = Math.floor((xp || 25) / 100) + 1;
+            if (level <= 2) return { level, title: 'Spark', emoji: '🌱' };
+            if (level <= 4) return { level, title: 'Flare', emoji: '🔥' };
+            if (level <= 6) return { level, title: 'Nova', emoji: '⚡' };
+            return { level, title: 'Legend', emoji: '👑' };
+        }
+
+        function addXP(amount, reason) {
+            if (!state.currentUser) return;
+            const u = state.users[state.currentUser];
+            const oldLevel = getLevelInfo(u.xp).level;
+            u.xp = (u.xp || 25) + amount;
+            const newInfo = getLevelInfo(u.xp);
+            saveState();
+
+            const floater = document.createElement('div');
+            floater.className = 'xp-float';
+            floater.textContent = `+${amount} XP ${reason ? '• ' + reason : ''} ⚡`;
+            document.body.appendChild(floater);
+            setTimeout(() => floater.remove(), 1400);
+
+            document.getElementById('nav-streak').textContent = `🔥 ${u.streak || 1}d • ⚡ ${u.xp} XP`;
+            document.getElementById('profile-xp-badge').textContent = `⚡ ${u.xp} XP`;
+            document.getElementById('profile-level-badge').textContent = `${newInfo.emoji} Lv.${newInfo.level} ${newInfo.title}`;
+            if (newInfo.level > oldLevel) showToast(`${newInfo.emoji} Level Up! Lv.${newInfo.level} ${newInfo.title}`, 'success');
+        }
+
+        function containsAbuse(text) {
+            if (!state.settings.safeModeFilter || !text) return false;
+            const words = (state.settings.hiddenWords || 'badword,spam,abuse').split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
+            return words.some(w => text.toLowerCase().includes(w));
+        }
+
+        function blockUser(username) {
+            if (!username || username === state.currentUser) return;
+            if (!state.blockedUsers.includes(username)) state.blockedUsers.push(username);
+            saveState();
+            showToast(`🛡️ Blocked @${username}`, 'warning');
+            renderAll();
+        }
+
+        function reportContent(target, reason) {
+            state.reportLog.unshift({ target, reason: reason || 'Abuse/Spam', time: Date.now(), reporter: state.currentUser });
+            saveState();
+            showToast(`🚩 Reported ${target}`, 'warning');
+        }
+
+        // ==================== AUTH & CUSTOM FORGOT PASSWORD ====================
+        function toggleAuth() {
+            const login = document.getElementById('login-box');
+            const signup = document.getElementById('signup-box');
+            const showLogin = login.style.display === 'none';
+            login.style.display = showLogin ? 'block' : 'none';
+            signup.style.display = showLogin ? 'none' : 'block';
+        }
+
+        function toggleSignupMethod() {
+            const m = document.getElementById('signup-method').value;
+            document.getElementById('signup-email-wrap').style.display = m === 'email' ? 'block' : 'none';
+            document.getElementById('signup-phone-wrap').style.display = m === 'phone' ? 'block' : 'none';
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-user').value.trim();
+            const password = document.getElementById('login-pass').value;
+            const user = state.users[username];
+            if (!user) { showToast(`Account @${username} does not exist. Please Sign Up.`, 'error'); return; }
+            if (user.password !== password) { showToast('Incorrect password. Tap Forgot password?', 'error'); return; }
+            state.currentUser = username;
+            saveState();
+            enterDashboard();
+            showToast(`Welcome back, @${username}! 🔥`, 'success');
+        }
+
+        function handleSignupStart(e) {
+            e.preventDefault();
+            const method = document.getElementById('signup-method').value;
+            const username = document.getElementById('signup-user').value.trim();
+            const password = document.getElementById('signup-pass').value;
+            if (state.users[username]) { showToast('Username taken', 'error'); return; }
+            if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) { showToast('3-20 letters/numbers/underscore', 'error'); return; }
+
+            if (method === 'email') {
+                const email = document.getElementById('signup-email').value.trim();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Enter valid Gmail/Email', 'error'); return; }
+                const code = String(Math.floor(100000 + Math.random() * 900000));
+                state.otpFlow = { username, password, email, code };
+                openOtpModal(`Verification code sent to your mail (${email})`, code);
+            } else {
+                const phone = document.getElementById('signup-phone').value.trim();
+                if (!/^[0-9]{10,15}$/.test(phone)) { showToast('Enter valid 10-digit mobile number', 'error'); return; }
+                const code = String(Math.floor(100000 + Math.random() * 900000));
+                state.otpFlow = { username, password, phone, code };
+                openOtpModal(`OTP sent to your phone (${phone})`, code);
+            }
+        }
+
+        // CUSTOM FORGOT MODAL (No browser prompt!)
+        function openForgotModal() {
+            document.getElementById('forgot-step-1').style.display = 'block';
+            document.getElementById('forgot-step-2').style.display = 'none';
+            document.getElementById('forgot-username-input').value = '';
+            document.getElementById('forgot-otp-input').value = '';
+            document.getElementById('forgot-new-pass-input').value = '';
+            document.getElementById('forgot-modal').classList.add('active');
+        }
+        function closeForgotModal() {
+            document.getElementById('forgot-modal').classList.remove('active');
+            state.forgotFlow = null;
+        }
+        function sendForgotCode() {
+            const username = document.getElementById('forgot-username-input').value.trim().replace('@', '');
+            if (!username || !state.users[username]) {
+                showToast('No account found with that username', 'error');
+                return;
+            }
+            const code = String(Math.floor(100000 + Math.random() * 900000));
+            state.forgotFlow = { username, code };
+            document.getElementById('forgot-step-1').style.display = 'none';
+            document.getElementById('forgot-step-2').style.display = 'block';
+            document.getElementById('forgot-code-desc').textContent = `Reset code sent to your registered contact for @${username}`;
+            { const dc = document.getElementById('forgot-demo-code'); if (dc) dc.textContent = code; }
+        }
+        function confirmForgotReset() {
+            const flow = state.forgotFlow;
+            if (!flow) return;
+            if (document.getElementById('forgot-otp-input').value.trim() !== flow.code) {
+                showToast('Invalid reset code', 'error');
+                return;
+            }
+            const nw = document.getElementById('forgot-new-pass-input').value;
+            if (!nw || nw.length < 4) {
+                showToast('New password min 4 chars', 'error');
+                return;
+            }
+            state.users[flow.username].password = nw;
+            saveState();
+            closeForgotModal();
+            showToast('Password reset! You can log in now. ✅', 'success');
+        }
+
+        function openOtpModal(desc, code) {
+            document.getElementById('otp-modal-desc').textContent = desc;
+            { const dc = document.getElementById('otp-demo-code'); if (dc) dc.textContent = code; }
+            document.getElementById('otp-input').value = '';
+            document.getElementById('otp-modal').classList.add('active');
+        }
+        function closeOtpModal() {
+            document.getElementById('otp-modal').classList.remove('active');
+            state.otpFlow = null;
+        }
+        function verifyOtpFlow() {
+            const flow = state.otpFlow;
+            if (!flow) return;
+            if (document.getElementById('otp-input').value.trim() !== flow.code) {
+                showToast('Invalid verification code', 'error');
+                return;
+            }
+            state.users[flow.username] = createDefaultUser(flow.username, {
+                password: flow.password,
+                email: flow.email || '',
+                phone: flow.phone || ''
+            });
+            state.currentUser = flow.username;
+            saveState();
+            closeOtpModal();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('selection-screen').classList.add('active');
+            showToast('Verified & Account Created! 🎉', 'success');
+        }
+
+        function enterDashboard() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('dashboard-screen').classList.add('active');
+            const user = state.users[state.currentUser];
+            if (user && user.realms && user.realms.length > 0) {
+                applyCommunityTheme(state.activeRealmHub || user.realms[0]);
+            }
+            renderAll();
+        }
+
+        function logout() {
+            state.currentUser = null;
+            saveState();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('auth-screen').classList.add('active');
+        }
+
+        // ==================== COMMUNITY THEME ====================
+        function applyCommunityTheme(realmId) {
+            if (state.settings.themeMode === 'light') return;
+            const r = REALM_DATA.find(x => x.id === realmId);
+            if (!r) return;
+            const root = document.documentElement;
+            root.style.setProperty('--primary', r.primary);
+            root.style.setProperty('--cyan', r.cyan);
+            root.style.setProperty('--banner-grad', r.banner);
+            root.style.setProperty('--hub-card-bg', `linear-gradient(135deg, ${r.primary}33, ${r.cyan}22)`);
+            root.style.setProperty('--ehh-btn-grad', `linear-gradient(135deg, ${r.primary}44, ${r.cyan}33)`);
+        }
+
+        function openCommunityPickerModal() {
+            document.getElementById('communities-list-modal').classList.add('active');
+            renderCommunityModalGrid();
+        }
+        function closeCommunityPickerModal() { document.getElementById('communities-list-modal').classList.remove('active'); }
+
+        function renderCommunityModalGrid() {
+            const grid = document.getElementById('communities-modal-grid');
+            const user = state.users[state.currentUser] || {};
+            const selected = user.realms || [];
+            grid.innerHTML = REALM_DATA.map(r => {
+                const isSel = selected.includes(r.id);
+                return `<div class="community-card ${isSel ? 'selected' : ''}" style="background:${r.bg};" onclick="toggleRealmSelection('${r.id}')">
+                    <div class="community-card-top">
+                        <span style="font-size:20px;">${r.icon}</span>
+                        <div class="community-check">${isSel ? '✓' : ''}</div>
+                    </div>
+                    <div>
+                        <h4>${r.name}</h4>
+                        <p>${r.desc}</p>
+                    </div>
+                </div>`;
+            }).join('');
+            document.getElementById('communities-modal-count').textContent = `${selected.length} / 3 Selected`;
+        }
+
+        function toggleRealmSelection(id) {
+            const user = state.users[state.currentUser];
+            if (!user) return;
+            user.realms = user.realms || [];
+            if (user.realms.includes(id)) {
+                if (user.realms.length === 1) { showToast('Keep at least 1 community', 'warning'); return; }
+                user.realms = user.realms.filter(x => x !== id);
+            } else {
+                if (user.realms.length >= 3) { showToast('Max 3 communities', 'warning'); return; }
+                user.realms.push(id);
+            }
+            state.activeRealmHub = id;
+            applyCommunityTheme(id);
+            saveState();
+            renderCommunityModalGrid();
+        }
+
+        function saveCommunitiesFromModal() {
+            const user = state.users[state.currentUser];
+            if (!user || !user.realms || user.realms.length === 0) { showToast('Pick at least 1', 'warning'); return; }
+            if (!state.activeRealmHub || !user.realms.includes(state.activeRealmHub)) state.activeRealmHub = user.realms[0];
+            applyCommunityTheme(state.activeRealmHub);
+            saveState();
+            closeCommunityPickerModal();
+            enterDashboard();
+            addXP(5, 'Community');
+        }
+
+        function skipRealmsForThreeDays() {
+            if (!state.currentUser) state.currentUser = 'guest_' + Math.floor(Math.random() * 900);
+            state.users[state.currentUser] = state.users[state.currentUser] || createDefaultUser(state.currentUser);
+            state.users[state.currentUser].realms = ['anime', 'memes'];
+            saveState();
+            enterDashboard();
+        }
+
+        // ==================== RENDER ALL ====================
+        function renderAll() {
+            if (!state.currentUser) return;
+            const user = state.users[state.currentUser];
+            if (!user) return;
+            document.getElementById('nav-streak').textContent = `🔥 ${user.streak || 1}d • ⚡ ${user.xp || 25} XP`;
+
+            const tab = getActiveTab();
+            const storiesBar = document.getElementById('stories-bar');
+            if (tab === 'trending' || tab === 'profile') {
+                storiesBar.style.display = 'flex';
+                renderStoriesBar();
+            } else {
+                storiesBar.style.display = 'none';
+            }
+
+            renderZoneHeader();
+            renderRealmFilterPills();
+            renderTrendingFeed();
+            renderLoopsTab();
+            renderGlobalHive();
+            renderNexusChat();
+            renderGroupsTab();
+            renderProfileTab();
+        }
+
+        function getActiveTab() {
+            for (const t of ['trending', 'loops', 'nexus', 'profile']) {
+                const el = document.getElementById('tab-' + t);
+                if (el && el.style.display !== 'none') return t;
+            }
+            return 'trending';
+        }
+
+        // ==================== NEXUS ====================
+        function openNexusTab(sub) {
+            switchTab('nexus', document.getElementById('dock-nexus'));
+            switchNexusSub(sub);
+        }
+        function switchNexusSub(sub) {
+            ['hive', 'chat', 'groups'].forEach(s => {
+                document.getElementById('nexus-pane-' + s).style.display = s === sub ? 'block' : 'none';
+                document.getElementById('nexus-tab-' + s).classList.toggle('active', s === sub);
+            });
+            if (sub === 'chat') renderNexusChat();
+            if (sub === 'groups') renderGroupsTab();
+            if (sub === 'hive') renderGlobalHive();
+        }
+
+        // ==================== SEARCH OVERLAY ====================
+        function openSearchOverlay() {
+            document.getElementById('search-overlay').classList.add('active');
+            document.getElementById('overlay-search-input').value = '';
+            renderSearchOverlayResults();
+        }
+        function closeSearchOverlay() { document.getElementById('search-overlay').classList.remove('active'); }
+
+        function renderSearchOverlayResults() {
+            const q = (document.getElementById('overlay-search-input')?.value || '').toLowerCase().trim();
+            const box = document.getElementById('overlay-search-results');
+            const allOthers = Object.keys(state.users).filter(u => u !== state.currentUser && !state.blockedUsers.includes(u));
+
+            if (!q) {
+                let html = `<div style="font-size:11.5px; font-weight:800; color:var(--cyan);">✨ SUGGESTED FRIENDS FOR YOU</div>`;
+                html += allOthers.length ? allOthers.slice(0, 8).map(u => {
+                    const usr = state.users[u];
+                    const av = usr.profilePic || `${ehhAvatar(u)}`;
+                    const isF = (state.users[state.currentUser].following || []).includes(u);
+                    return `<div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-soft); padding:9px 11px; border-radius:12px; border:1px solid var(--border);">
+                        <div style="display:flex; align-items:center; gap:9px; cursor:pointer;" onclick="closeSearchOverlay(); openFriendProfile('${u}')">
+                            <img src="${av}" style="width:38px; height:38px; border-radius:50%; object-fit:cover;">
+                            <div>
+                                <strong style="font-size:13px;">@${u}</strong>
+                                <div style="font-size:10.5px; color:var(--text-muted);">${escapeHtml(usr.bio || 'On ehh')}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="ehh-post-btn ${isF ? 'liked' : ''}" onclick="toggleFollow('${u}'); renderSearchOverlayResults();">${isF ? 'Following' : '+ Follow'}</button>
+                    </div>`;
+                }).join('') : '<div style="font-size:12px; color:var(--text-muted);">No other accounts yet. Ask friends to Sign Up!</div>';
+                box.innerHTML = html;
+                return;
+            }
+
+            const users = allOthers.filter(u => u.toLowerCase().includes(q));
+            let html = `<div style="font-size:11px; font-weight:800; color:var(--cyan);">USERS</div>`;
+            html += users.length ? users.map(u => {
+                const usr = state.users[u];
+                const av = usr.profilePic || `${ehhAvatar(u)}`;
+                return `<div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-soft); padding:8px; border-radius:10px;">
+                    <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="closeSearchOverlay(); openFriendProfile('${u}')">
+                        <img src="${av}" style="width:34px; height:34px; border-radius:50%;">
+                        <strong>@${u}</strong>
+                    </div>
+                    <button type="button" class="ehh-post-btn" onclick="toggleFollow('${u}'); renderSearchOverlayResults();">+ Friend</button>
+                </div>`;
+            }).join('') : '<div style="font-size:12px; color:var(--text-muted);">No users found</div>';
+            box.innerHTML = html;
+        }
+
+        // ==================== BIG CHAT + NOTES ====================
+        function renderNexusChat() {
+            const user = state.users[state.currentUser];
+            const friends = Array.from(new Set(user.following || []));
+            const others = Object.keys(state.users).filter(u => u !== state.currentUser && !friends.includes(u) && !state.blockedUsers.includes(u));
+            const allChatUsers = [...friends, ...others];
+
+            const notesTray = document.getElementById('notes-tray');
+            let notesHtml = '';
+            const myNote = state.notes[state.currentUser];
+            notesHtml += `<div class="note-bubble-item" onclick="openNoteModal()">
+                <div class="note-bubble-text">${myNote ? escapeHtml(myNote.text) : '+ Note'}</div>
+                <div class="note-avatar-ring"><img src="${user.profilePic || `${ehhAvatar(state.currentUser)}`}"></div>
+                ${myNote?.song ? `<div class="note-song-tag">🎵 ${escapeHtml(myNote.song)}</div>` : ''}
+            </div>`;
+
+            Object.keys(state.notes).forEach(u => {
+                if (u === state.currentUser) return;
+                const n = state.notes[u];
+                const nu = state.users[u] || {};
+                const av = nu.profilePic || `${ehhAvatar(u)}`;
+                notesHtml += `<div class="note-bubble-item" onclick="selectChatPartner('${u}')">
+                    <div class="note-bubble-text">${escapeHtml(n.text)}</div>
+                    <div class="note-avatar-ring"><img src="${av}"></div>
+                    ${n.song ? `<div class="note-song-tag">🎵 ${escapeHtml(n.song)}</div>` : ''}
+                </div>`;
+            });
+            notesTray.innerHTML = notesHtml;
+
+            const inbox = document.getElementById('dm-inbox-list');
+            const activeThread = document.getElementById('dm-active-thread');
+
+            if (state.activeChatPartner) {
+                inbox.style.display = 'none';
+                activeThread.classList.add('open');
+                renderDmThread();
+            } else {
+                inbox.style.display = 'flex';
+                activeThread.classList.remove('open');
+                inbox.innerHTML = allChatUsers.length ? allChatUsers.map(u => {
+                    const fu = state.users[u] || {};
+                    const av = fu.profilePic || `${ehhAvatar(u)}`;
+                    const key = getDmKey(state.currentUser, u);
+                    const msgs = state.directMessages[key] || [];
+                    const last = msgs[msgs.length - 1];
+                    const note = state.notes[u];
+                    return `<div class="dm-inbox-row" onclick="selectChatPartner('${u}')">
+                        <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                            <img src="${av}">
+                            <div style="min-width:0;">
+                                <strong style="font-size:14px;">@${u}</strong>
+                                <div style="font-size:11.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                    ${last ? escapeHtml(last.text || '📷 Photo') : (note ? `🎵 ${escapeHtml(note.song || note.text)}` : 'Tap to chat')}
+                                </div>
+                            </div>
+                        </div>
+                        <span style="font-size:10.5px; color:var(--cyan); font-weight:700;">${last ? timeAgo(last.time) : 'Chat →'}</span>
+                    </div>`;
+                }).join('') : `<div style="text-align:center; padding:30px 10px; color:var(--text-muted); font-size:13px;">No friends yet. Tap "+ Add" or search 🔍 in Zone!</div>`;
+            }
+        }
+
+        function getDmKey(a, b) { return [a, b].sort().join('___'); }
+        function selectChatPartner(username) {
+            if (state.blockedUsers.includes(username)) { showToast('User is blocked', 'warning'); return; }
+            state.activeChatPartner = username;
+            renderNexusChat();
+        }
+        function closeActiveDmThread() { state.activeChatPartner = null; renderNexusChat(); }
+
+        function renderDmThread() {
+            const top = document.getElementById('msg-thread-top');
+            const stream = document.getElementById('dm-stream');
+            const partner = state.activeChatPartner;
+            if (!partner) return;
+            const pu = state.users[partner] || {};
+            const av = pu.profilePic || `${ehhAvatar(partner)}`;
+            const pNote = state.notes[partner];
+
+            top.innerHTML = `
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" onclick="closeActiveDmThread()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">←</button>
+                    <img src="${av}" style="width:36px; height:36px; border-radius:50%; object-fit:cover; cursor:pointer;" onclick="openFriendProfile('${partner}')">
+                    <div>
+                        <strong style="font-size:14px;">@${partner}</strong>
+                        ${pNote ? `<div style="font-size:10.5px; color:var(--cyan);">🎵 ${escapeHtml(pNote.song || pNote.text)}</div>` : '<div style="font-size:10px; color:var(--success);">● Active</div>'}
+                    </div>
+                </div>
+                <button type="button" class="ehh-post-btn" onclick="blockUser('${partner}')">🚫 Block</button>
+            `;
+
+            const key = getDmKey(state.currentUser, partner);
+            const msgs = state.directMessages[key] || [];
+            const myAv = state.users[state.currentUser]?.profilePic || `${ehhAvatar(state.currentUser)}`;
+
+            stream.innerHTML = msgs.length ? msgs.map(m => {
+                const isMe = m.from === state.currentUser;
+                const senderAv = isMe ? myAv : av;
+                return `<div class="dm-row ${isMe ? 'me' : 'them'}">
+                    <img class="dm-av" src="${senderAv}">
+                    <div>
+                        <div class="dm-bubble">
+                            ${m.image ? `<img src="${m.image}" style="max-width:190px; border-radius:10px; display:block; margin-bottom:4px;">` : ''}
+                            ${m.text ? escapeHtml(m.text) : ''}
+                        </div>
+                        <div class="dm-meta" style="text-align:${isMe ? 'right' : 'left'};">${timeAgo(m.time)}</div>
+                    </div>
+                </div>`;
+            }).join('') : `<div style="color:var(--text-muted); font-size:13px; text-align:center; margin-top:30px;">Say hi to @${partner}! 👋</div>`;
+            stream.scrollTop = stream.scrollHeight;
+        }
+
+        function sendDmMessage() {
+            const partner = state.activeChatPartner;
+            if (!partner) return;
+            const input = document.getElementById('dm-composer-input');
+            const text = input.value.trim();
+            if (!text) return;
+            if (containsAbuse(text)) { showToast('Blocked by Safety Filter', 'error'); return; }
+            const key = getDmKey(state.currentUser, partner);
+            state.directMessages[key] = state.directMessages[key] || [];
+            state.directMessages[key].push({ from: state.currentUser, text, time: Date.now() });
+            input.value = '';
+            saveState();
+            addXP(2, 'Chat');
+            renderDmThread();
+        }
+
+        function handleDmImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file || !state.activeChatPartner) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const key = getDmKey(state.currentUser, state.activeChatPartner);
+                state.directMessages[key] = state.directMessages[key] || [];
+                state.directMessages[key].push({ from: state.currentUser, text: '', image: ev.target.result, time: Date.now() });
+                saveState();
+                addXP(2, 'Photo');
+                renderDmThread();
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        }
+
+        function openNoteModal() {
+            const cur = state.notes[state.currentUser] || {};
+            document.getElementById('note-text-input').value = cur.text || '';
+            document.getElementById('note-song-input').value = cur.song || '';
+            document.getElementById('note-modal').classList.add('active');
+        }
+        function closeNoteModal() { document.getElementById('note-modal').classList.remove('active'); }
+        function saveNoteWithSong() {
+            const text = document.getElementById('note-text-input').value.trim();
+            const song = document.getElementById('note-song-input').value.trim();
+            if (!text && !song) { showToast('Add note or song', 'warning'); return; }
+            state.notes[state.currentUser] = { text: text || '🎵', song, time: Date.now() };
+            saveState();
+            closeNoteModal();
+            addXP(4, 'Note');
+            renderNexusChat();
+            showToast('Signal Note posted! 🎵', 'success');
+        }
+
+        // ==================== GROUPS ====================
+        function renderGroupsTab() {
+            const list = document.getElementById('my-groups-list');
+            const userGroups = state.groups.filter(g => (g.members || []).some(m => (typeof m === 'string' ? m : m.username) === state.currentUser));
+            list.innerHTML = userGroups.map(g => {
+                const themeBg = g.theme || 'linear-gradient(135deg,#4c1d95,#7c3aed,#06b6d4)';
+                const avHtml = g.pic
+                    ? `<img src="${g.pic}" class="group-avatar" alt="">`
+                    : `<div class="group-avatar">${escapeHtml(g.name.slice(0, 1).toUpperCase())}</div>`;
+                return `<div class="group-card" style="background:${themeBg}; border:none; color:#fff;" onclick="openGroupChatModal('${g.id}')">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        ${avHtml}
+                        <div>
+                            <strong style="font-size:14.5px;">${escapeHtml(g.name)}</strong>
+                            <div style="font-size:11px; opacity:0.85;">Code: ${g.code} • ${(g.members || []).length} members</div>
+                        </div>
+                    </div>
+                    <span class="ehh-post-btn" style="background:rgba(0,0,0,0.35); color:#fff;">Open Chat →</span>
+                </div>`;
+            }).join('') || '<div style="font-size:12px; color:var(--text-muted);">No squads yet. Create or join one above!</div>';
+        }
+
+        function showTopicPanel(p) {
+            document.getElementById('panel-create').style.display = p === 'create' ? 'block' : 'none';
+            document.getElementById('panel-join').style.display = p === 'join' ? 'block' : 'none';
+        }
+
+        function createGroup() {
+            const name = document.getElementById('create-topic-name').value.trim();
+            if (!name) { showToast('Enter group name', 'warning'); return; }
+            const code = name.slice(0, 3).toUpperCase() + '-' + Math.floor(100 + Math.random() * 900);
+            const g = {
+                id: 'g' + Date.now(),
+                name, code, pic: '',
+                theme: 'linear-gradient(135deg,#4c1d95,#7c3aed,#06b6d4)',
+                members: [{ username: state.currentUser, role: 'owner' }],
+                messages: []
+            };
+            state.groups.push(g);
+            saveState();
+            document.getElementById('create-topic-name').value = '';
+            showTopicPanel('');
+            addXP(10, 'Squad');
+            renderGroupsTab();
+            openGroupChatModal(g.id);
+        }
+
+        function joinGroupByCode() {
+            const code = document.getElementById('join-topic-code').value.trim().toUpperCase();
+            const g = state.groups.find(x => x.code === code);
+            if (!g) { showToast('Invalid code', 'error'); return; }
+            g.members = g.members || [];
+            if (!g.members.some(m => (typeof m === 'string' ? m : m.username) === state.currentUser)) {
+                g.members.push({ username: state.currentUser, role: 'member' });
+            }
+            saveState();
+            document.getElementById('join-topic-code').value = '';
+            showTopicPanel('');
+            renderGroupsTab();
+            openGroupChatModal(g.id);
+        }
+
+        function randomGroup() {
+            if (state.groups.length === 0) { showToast('No groups exist yet', 'warning'); return; }
+            const g = state.groups[Math.floor(Math.random() * state.groups.length)];
+            g.members = g.members || [];
+            if (!g.members.some(m => (typeof m === 'string' ? m : m.username) === state.currentUser)) {
+                g.members.push({ username: state.currentUser, role: 'member' });
+            }
+            saveState();
+            renderGroupsTab();
+            openGroupChatModal(g.id);
+        }
+
+        function openGroupChatModal(id) {
+            state.activeGroupId = id;
+            const g = state.groups.find(x => x.id === id);
+            if (!g) return;
+            document.getElementById('group-chat-modal').classList.add('active');
+            const header = document.getElementById('group-chat-header');
+            header.style.background = g.theme || 'linear-gradient(135deg,#4c1d95,#7c3aed,#06b6d4)';
+            document.getElementById('group-chat-title').textContent = g.name;
+            document.getElementById('group-chat-code').textContent = `Code: ${g.code}`;
+            const avEl = document.getElementById('group-chat-avatar');
+            if (g.pic) avEl.innerHTML = `<img src="${g.pic}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">`;
+            else avEl.textContent = g.name.slice(0, 1).toUpperCase();
+            renderGroupChatStream();
+        }
+
+        function closeGroupChatModal() {
+            document.getElementById('group-chat-modal').classList.remove('active');
+            state.activeGroupId = null;
+        }
+
+        function renderGroupChatStream() {
+            const g = state.groups.find(x => x.id === state.activeGroupId);
+            if (!g) return;
+            const stream = document.getElementById('group-chat-stream');
+            const msgs = g.messages || [];
+            stream.innerHTML = msgs.length ? msgs.map(m => {
+                const isMe = m.user === state.currentUser;
+                const u = state.users[m.user] || {};
+                const av = u.profilePic || `${ehhAvatar(m.user)}`;
+                return `<div class="dm-row ${isMe ? 'me' : 'them'}">
+                    <img class="dm-av" src="${av}">
+                    <div>
+                        <div class="dm-bubble">
+                            ${m.image ? `<img src="${m.image}" style="max-width:190px; border-radius:10px; display:block; margin-bottom:4px;">` : ''}
+                            ${m.text ? escapeHtml(m.text) : ''}
+                        </div>
+                        <div class="dm-meta" style="text-align:${isMe ? 'right' : 'left'};">@${m.user} • ${timeAgo(m.time)}</div>
+                    </div>
+                </div>`;
+            }).join('') : `<div style="color:var(--text-muted); font-size:12.5px; text-align:center; margin-top:30px;">No messages in ${escapeHtml(g.name)} yet. Say hi!</div>`;
+            stream.scrollTop = stream.scrollHeight;
+        }
+
+        function sendGroupChatMsg() {
+            const g = state.groups.find(x => x.id === state.activeGroupId);
+            const input = document.getElementById('group-chat-input');
+            if (!g || !input.value.trim()) return;
+            if (containsAbuse(input.value)) { showToast('Blocked by Safety Filter', 'error'); return; }
+            g.messages = g.messages || [];
+            g.messages.push({ user: state.currentUser, text: input.value.trim(), time: Date.now() });
+            input.value = '';
+            saveState();
+            addXP(2, 'Squad Chat');
+            renderGroupChatStream();
+        }
+
+        function handleGroupMediaUpload(e) {
+            const file = e.target.files[0];
+            const g = state.groups.find(x => x.id === state.activeGroupId);
+            if (!file || !g) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                g.messages = g.messages || [];
+                g.messages.push({ user: state.currentUser, text: '', image: ev.target.result, time: Date.now() });
+                saveState();
+                addXP(3, 'Photo');
+                renderGroupChatStream();
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        }
+
+        function openGroupMembersModal() {
+            document.getElementById('group-members-modal').classList.add('active');
+            renderGroupMembersList();
+        }
+        function closeGroupMembersModal() { document.getElementById('group-members-modal').classList.remove('active'); }
+
+        function renderGroupMembersList() {
+            const g = state.groups.find(x => x.id === state.activeGroupId);
+            if (!g) return;
+            document.getElementById('group-members-list').innerHTML = g.members.map((m, idx) => {
+                const uname = typeof m === 'string' ? m : m.username;
+                const role = typeof m === 'string' ? 'member' : m.role;
+                return `<div class="panel-box" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding:8px 10px;">
+                    <div>
+                        <strong style="font-size:12.5px;">@${uname}</strong>
+                        <div style="font-size:10px; color:var(--cyan); font-weight:800; text-transform:uppercase;">${role}</div>
+                    </div>
+                    ${uname !== state.currentUser ? `<div style="display:flex; gap:4px;">
+                        <button type="button" class="ehh-post-btn" onclick="cycleMemberRole(${idx})">Role</button>
+                        <button type="button" class="ehh-post-btn" style="color:var(--danger);" onclick="removeGroupMember(${idx})">Kick</button>
+                    </div>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        function addMemberToCurrentGroup() {
+            const g = state.groups.find(x => x.id === state.activeGroupId);
+            const input = document.getElementById('group-add-member-input');
+            const clean = input.value.trim().replace('@', '');
+            if (!g || !clean) return;
+            if (!state.users[clean]) state.users[clean] = createDefaultUser(clean);
+            if (!g.members.some(m => (typeof m === 'string' ? m : m.username) === clean)) {
+                g.members.push({ username: clean, role: 'member' });
+            }
+            input.value = '';
+            saveState();
+            renderGroupMembersList();
+            showToast(`Added @${clean}`, 'success');
+        }
+
+        function cycleMemberRole(idx) {
+            const g = state.groups.find(x => x.id === state.activeGroupId);
+            if (!g) return;
+            const order = ['member', 'mod', 'admin', 'owner'];
+            const m = g.members[idx];
+            if (typeof m === 'string') g.members[idx] = { username: m, role: 'admin' };
+            else m.role = order[(order.indexOf(m.role) + 1) % order.length];
+            saveState();
+            renderGroupMembersList();
+        }
+
+        function removeGroupMember(idx) {
+            const g = state.groups.find(x => x.id === state.activeGroupId);
+            if (!g) return;
+            g.members.splice(idx, 1);
+            saveState();
+            renderGroupMembersList();
+        }
+
+        function openEditGroupModal() {
+            const g = state.groups.find(x => x.id === state.activeGroupId);
+            if (!g) return;
+            document.getElementById('edit-group-name-input').value = g.name;
+            document.getElementById('edit-group-theme-input').value = g.theme || 'linear-gradient(135deg,#4c1d95,#7c3aed,#06b6d4)';
+            document.getElementById('edit-group-modal').classList.add('active');
+        }
+        function closeEditGroupModal() { document.getElementById('edit-group-modal').classList.remove('active'); }
+
+        function saveGroupCustomization() {
+            const g = state.groups.find(x => x.id === state.activeGroupId);
+            if (!g) return;
+            const newName = document.getElementById('edit-group-name-input').value.trim();
+            if (newName) g.name = newName;
+            g.theme = document.getElementById('edit-group-theme-input').value;
+            const fileInput = document.getElementById('edit-group-pic-input');
+            const finish = () => { saveState(); closeEditGroupModal(); openGroupChatModal(g.id); renderGroupsTab(); showToast('Squad updated! 🎨', 'success'); };
+            if (fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => { g.pic = e.target.result; finish(); };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else finish();
+        }
+
+        function deleteCurrentGroup() {
+            const g = state.groups.find(x => x.id === state.activeGroupId);
+            if (!g) return;
+            state.groups = state.groups.filter(x => x.id !== g.id);
+            saveState();
+            closeEditGroupModal();
+            closeGroupChatModal();
+            renderGroupsTab();
+            showToast('Squad deleted', 'info');
+        }
+
+        // ==================== HIVE ====================
+        function renderGlobalHive() {
+            const feed = document.getElementById('global-messages');
+            if (!feed) return;
+            const msgs = state.globalMessages.slice().reverse().filter(m => !state.blockedUsers.includes(m.user));
+            feed.innerHTML = msgs.map(m => `<div class="panel-box" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0; padding:8px 10px;">
+                <div><strong>@${m.user}:</strong> ${escapeHtml(m.text)}</div>
+                <button type="button" class="ehh-post-btn" onclick="reportContent('Hive @${m.user}', 'Abuse')">🚩</button>
+            </div>`).join('') || '<div style="color:var(--text-muted); font-size:12px;">No messages yet.</div>';
+        }
+        function sendGlobalMsg() {
+            const input = document.getElementById('global-input');
+            if (!input.value.trim()) return;
+            if (containsAbuse(input.value)) { showToast('Blocked by Safety Filter', 'error'); return; }
+            state.globalMessages.push({ user: state.currentUser, text: input.value.trim(), time: Date.now() });
+            input.value = '';
+            saveState();
+            addXP(2, 'Hive');
+            renderGlobalHive();
+        }
+
+        // ==================== SPARKS ====================
+        function renderStoriesBar() {
+            const bar = document.getElementById('stories-bar');
+            let html = `<div class="story-item" onclick="document.getElementById('story-upload-input').click()">
+                <div class="story-circle add-new" style="display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--primary);">+</div>
+                <span>Add Spark</span>
+            </div>`;
+            state.stories.slice().reverse().forEach((s, idx) => {
+                const realIndex = state.stories.length - 1 - idx;
+                const u = state.users[s.user];
+                const av = u?.profilePic || `${ehhAvatar(s.user)}`;
+                html += `<div class="story-item" onclick="openStoryViewer(${realIndex})">
+                    <div class="story-circle"><img src="${av}" alt=""></div>
+                    <span>@${s.user}</span>
+                </div>`;
+            });
+            bar.innerHTML = html;
+        }
+
+        function handleStoryUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                state.stories.push({
+                    user: state.currentUser,
+                    media: ev.target.result,
+                    text: 'New Spark ✨',
+                    time: Date.now(),
+                    views: [state.currentUser],
+                    likes: [state.currentUser]
+                });
+                saveState();
+                addXP(5, 'Spark');
+                renderStoriesBar();
+                showToast('Spark uploaded! ✨', 'success');
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        }
+
+        function openStoryViewer(index) {
+            state.storyViewerIndex = index;
+            document.getElementById('story-viewer').classList.add('active');
+            showStory(index);
+        }
+        function showStory(index) {
+            const story = state.stories[index];
+            if (!story) { closeStoryViewer(); return; }
+            const u = state.users[story.user];
+            document.getElementById('story-viewer-avatar').src = u?.profilePic || `${ehhAvatar(story.user)}`;
+            document.getElementById('story-viewer-name').textContent = `@${story.user}`;
+            const img = document.getElementById('story-viewer-img');
+            const txt = document.getElementById('story-viewer-text');
+            if (story.media) { img.src = story.media; img.style.display = 'block'; txt.style.display = 'none'; }
+            else { img.style.display = 'none'; txt.style.display = 'block'; txt.textContent = story.text || ''; }
+            document.getElementById('spark-view-count').textContent = (story.views || []).length;
+            document.getElementById('spark-like-count').textContent = (story.likes || []).length;
+        }
+        function nextStory() {
+            state.storyViewerIndex++;
+            if (state.storyViewerIndex >= state.stories.length) closeStoryViewer();
+            else showStory(state.storyViewerIndex);
+        }
+        function closeStoryViewer() { document.getElementById('story-viewer').classList.remove('active'); }
+        function toggleSparkInsights() {
+            const story = state.stories[state.storyViewerIndex];
+            if (!story) return;
+            document.getElementById('spark-insights-modal').classList.add('active');
+            document.getElementById('spark-views-list').innerHTML = (story.views || [state.currentUser]).map(v => `<div style="font-size:12.5px; font-weight:700;">@${v}</div>`).join('');
+            document.getElementById('spark-likes-list').innerHTML = (story.likes || []).map(l => `<div style="font-size:12.5px; font-weight:700;">@${l}</div>`).join('') || '<span style="font-size:12px; color:var(--text-muted);">No likes yet.</span>';
+        }
+        function closeSparkInsights() { document.getElementById('spark-insights-modal').classList.remove('active'); }
+        function saveCurrentSparkToVault() {
+            const story = state.stories[state.storyViewerIndex];
+            if (!story) return;
+            const u = state.users[state.currentUser];
+            u.highlights = u.highlights || [];
+            u.highlights.push({
+                id: 'h' + Date.now(),
+                name: 'Vault ' + (u.highlights.length + 1),
+                media: story.media || `${ehhAvatar(u.highlights.length)}`,
+                views: story.views || [state.currentUser, 'ehh_member'],
+                likes: story.likes || [state.currentUser]
+            });
+            saveState();
+            addXP(3, 'Vault');
+            renderProfileTab();
+            showToast('Saved to Vault! 📌', 'success');
+        }
+
+        // ==================== ZONE ====================
+        function renderZoneHeader() {
+            const user = state.users[state.currentUser];
+            const realms = user.realms || [];
+            const sel = document.getElementById('realm-hub-switcher');
+            sel.innerHTML = realms.map(id => {
+                const r = REALM_DATA.find(x => x.id === id);
+                return `<option value="${id}">${r ? r.name : id}</option>`;
+            }).join('');
+            if (realms.length > 0) {
+                if (!state.activeRealmHub || !realms.includes(state.activeRealmHub)) state.activeRealmHub = realms[0];
+                sel.value = state.activeRealmHub;
+                const active = REALM_DATA.find(x => x.id === state.activeRealmHub);
+                document.getElementById('realm-hub-title').textContent = active ? `${active.name} Hub` : 'Zone';
+                document.getElementById('realm-hub-desc').textContent = active ? active.desc : '';
+                applyCommunityTheme(state.activeRealmHub);
+            }
+        }
+
+        function selectActiveRealmHub(val) {
+            state.activeRealmHub = val;
+            applyCommunityTheme(val);
+            saveState();
+            renderZoneHeader();
+            renderRealmFilterPills();
+            renderTrendingFeed();
+        }
+
+        function renderRealmFilterPills() {
+            const user = state.users[state.currentUser];
+            const realms = user.realms || [];
+            const pills = document.getElementById('realm-filter-pills');
+            let html = `<button type="button" class="ehh-post-btn ${state.activeRealmFilter === 'All' ? 'liked' : ''}" onclick="setRealmFilter('All')">All Drops</button>`;
+            realms.forEach(id => {
+                const r = REALM_DATA.find(x => x.id === id);
+                if (r) html += `<button type="button" class="ehh-post-btn ${state.activeRealmFilter === r.name ? 'liked' : ''}" onclick="setRealmFilter('${r.name}')">${r.name}</button>`;
+            });
+            pills.innerHTML = html;
+        }
+
+        function setRealmFilter(name) {
+            state.activeRealmFilter = name;
+            renderRealmFilterPills();
+            renderTrendingFeed();
+        }
+
+        function renderTrendingFeed() {
+            const feed = document.getElementById('trending-feed');
+            let posts = state.posts.slice().reverse().filter(p => !state.blockedUsers.includes(p.author));
+            if (state.activeRealmFilter !== 'All') posts = posts.filter(p => p.realm === state.activeRealmFilter);
+            if (posts.length === 0) {
+                feed.innerHTML = `<div class="panel-box" style="text-align:center; color:var(--text-muted);">
+                    No drops in this realm yet. Tap <strong>+</strong> below to publish your first Drop!
+                </div>`;
+                return;
+            }
+            feed.innerHTML = posts.map(p => renderPostCard(p)).join('');
+        }
+
+        function renderPostCard(p) {
+            const u = state.users[p.author] || {};
+            const isLiked = (p.likedBy || []).includes(state.currentUser);
+            const av = u.profilePic || `${ehhAvatar(p.author)}`;
+            return `<div class="post-card">
+                <div class="post-header">
+                    <div class="post-author" onclick="openFriendProfile('${p.author}')">
+                        <img src="${av}" style="width:34px; height:34px; border-radius:50%; object-fit:cover;">
+                        <strong>@${p.author}</strong>
+                        <span class="post-realm">${p.realm || 'General'}</span>
+                    </div>
+                    <button type="button" class="ehh-post-btn" onclick="reportContent('Drop ${p.id}', 'Report')">🚩</button>
+                </div>
+                <div class="post-body">${escapeHtml(p.text)}</div>
+                ${p.media ? `<div class="post-media-frame" onclick="openPhotoViewer('${p.media}', '@${p.author}')"><img src="${p.media}"></div>` : ''}
+                <div class="post-footer">
+                    <button type="button" class="ehh-post-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikePost('${p.id}')">${isLiked ? '❤️' : '🤍'} ${p.likes || 0}</button>
+                    <span>${timeAgo(p.time)}</span>
+                </div>
+            </div>`;
+        }
+
+        function toggleLikePost(id) {
+            const p = state.posts.find(x => x.id === id);
+            if (!p) return;
+            p.likedBy = p.likedBy || [];
+            const i = p.likedBy.indexOf(state.currentUser);
+            if (i > -1) { p.likedBy.splice(i, 1); p.likes = Math.max(0, (p.likes || 1) - 1); }
+            else { p.likedBy.push(state.currentUser); p.likes = (p.likes || 0) + 1; addXP(2, 'Like'); }
+            saveState();
+            renderTrendingFeed();
+        }
+
+        // ==================== LOOPS ====================
+        function renderLoopsTab() {
+            const pills = document.getElementById('loop-filter-pills');
+            const modes = ['For You', 'Friends', 'Realms'];
+            pills.innerHTML = modes.map(m => `<button type="button" class="ehh-post-btn ${state.activeReelFeedMode === m ? 'liked' : ''}" onclick="setReelMode('${m}')">${m}</button>`).join('');
+            const feed = document.getElementById('shorts-feed');
+            let loops = state.loops.slice().reverse().filter(l => !state.hiddenLoopIds.includes(l.id) && !state.blockedUsers.includes(l.author));
+            if (state.activeReelFeedMode === 'Friends') {
+                const friends = state.users[state.currentUser]?.following || [];
+                loops = loops.filter(l => friends.includes(l.author));
+            }
+            if (loops.length === 0) {
+                feed.innerHTML = `<div class="loop-slide"><div class="loop-text-card"><p>No loops in "${state.activeReelFeedMode}". Tap "+ Loop" to publish one!</p></div></div>`;
+                return;
+            }
+            feed.innerHTML = loops.map(l => renderLoopSlide(l)).join('');
+        }
+
+        function setReelMode(mode) { state.activeReelFeedMode = mode; renderLoopsTab(); }
+
+        function renderLoopSlide(l) {
+            const u = state.users[l.author] || {};
+            const av = u.profilePic || `${ehhAvatar(l.author)}`;
+            const isLiked = (l.likedBy || []).includes(state.currentUser);
+            const isOwn = l.author === state.currentUser;
+            return `<div class="loop-slide">
+                <div class="loop-stage">
+                    ${l.mediaType === 'video' ? `<video class="loop-media" src="${l.media}" autoplay muted loop playsinline></video>` :
+                      l.mediaType === 'image' ? `<img class="loop-media" src="${l.media}">` :
+                      `<div class="loop-text-card"><p>${escapeHtml(l.caption)}</p></div>`}
+                    <div class="loop-gradient-bottom"></div>
+                    <div class="loop-info">
+                        <div class="loop-user-row" onclick="openFriendProfile('${l.author}')">
+                            <img src="${av}">
+                            <strong style="color:#fff;">@${l.author}</strong>
+                            <span class="loop-realm-tag">${l.realm || 'General'}</span>
+                        </div>
+                        <div class="loop-caption">${escapeHtml(l.caption)}</div>
+                    </div>
+                    <div class="loop-actions">
+                        <button type="button" class="ehh-loop-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikeLoop('${l.id}')">❤️<span class="loop-action-count">${l.likes || 0}</span></button>
+                        <div class="loop-menu-wrap">
+                            <button type="button" class="ehh-loop-btn" onclick="toggleLoopMenu('${l.id}', event)">⋮</button>
+                            <div class="loop-menu-dropdown" id="loop-menu-${l.id}">
+                                <button type="button" onclick="markLoopHidden('${l.id}')">🚫 Not Interested</button>
+                                <button type="button" onclick="markLoopHidden('${l.id}')">😴 Boring</button>
+                                <button type="button" onclick="reportContent('Loop ${l.id}', 'Reported')" class="danger-item">🚩 Report</button>
+                                ${isOwn ? `<button type="button" onclick="deleteLoop('${l.id}')" class="danger-item">🗑️ Delete</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function toggleLoopMenu(id, e) {
+            e.stopPropagation();
+            document.querySelectorAll('.loop-menu-dropdown').forEach(d => { if (d.id !== `loop-menu-${id}`) d.classList.remove('open'); });
+            document.getElementById(`loop-menu-${id}`)?.classList.toggle('open');
+        }
+        function markLoopHidden(id) { if (!state.hiddenLoopIds.includes(id)) state.hiddenLoopIds.push(id); saveState(); renderLoopsTab(); }
+        function toggleLikeLoop(id) {
+            const l = state.loops.find(x => x.id === id);
+            if (!l) return;
+            l.likedBy = l.likedBy || [];
+            const i = l.likedBy.indexOf(state.currentUser);
+            if (i > -1) { l.likedBy.splice(i, 1); l.likes = Math.max(0, (l.likes || 1) - 1); }
+            else { l.likedBy.push(state.currentUser); l.likes = (l.likes || 0) + 1; addXP(2, 'Loop Like'); }
+            saveState();
+            renderLoopsTab();
+        }
+        function deleteLoop(id) { state.loops = state.loops.filter(l => l.id !== id); saveState(); renderAll(); }
+
+        function openLoopModal() {
+            document.getElementById('loop-caption-input').value = '';
+            document.getElementById('loop-media-input').value = '';
+            document.getElementById('loop-create-modal').classList.add('active');
+        }
+        function closeLoopModal() { document.getElementById('loop-create-modal').classList.remove('active'); }
+        function confirmCreateLoop() {
+            const cap = document.getElementById('loop-caption-input').value.trim();
+            if (!cap) return;
+            if (containsAbuse(cap)) { showToast('Blocked by Safety Filter', 'error'); return; }
+            const fileInput = document.getElementById('loop-media-input');
+            const realm = REALM_DATA.find(r => r.id === state.activeRealmHub)?.name || 'General';
+            const finish = (mediaType, mediaUrl) => {
+                state.loops.push({ id: 'l' + Date.now(), author: state.currentUser, caption: cap, realm, mediaType, media: mediaUrl || '', time: Date.now(), likes: 0, likedBy: [] });
+                saveState();
+                closeLoopModal();
+                addXP(10, 'Loop');
+                renderAll();
+            };
+            if (!fileInput.files[0]) finish('text', '');
+            else {
+                const file = fileInput.files[0];
+                const isVid = file.type.startsWith('video');
+                const reader = new FileReader();
+                reader.onload = e => finish(isVid ? 'video' : 'image', e.target.result);
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // ==================== PROFILE + CUSTOM ABOUT ID ====================
+        function formatDate(ts) {
+            const d = new Date(ts || Date.now());
+            return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+        function daysSince(ts) {
+            return Math.max(1, Math.floor((Date.now() - (ts || Date.now())) / 86400000));
+        }
+
+        function buildAboutIdCardHTML(u, info) {
+            const joined = u.joinedAt || Date.now();
+            const av = u.profilePic || `${ehhAvatar(state.currentUser)}`;
+            return `
+                <div class="about-id-hero">
+                    <div class="about-id-top">
+                        <img src="${av}" alt="">
+                        <div>
+                            <div style="font-size:16px; font-weight:900;">@${state.currentUser}</div>
+                            <div style="font-size:11.5px; color:var(--cyan); font-weight:800; margin-top:2px;">${info.emoji} Lv.${info.level} ${info.title}</div>
+                        </div>
+                    </div>
+                    <div class="about-stat-grid">
+                        <div class="about-stat-tile">
+                            <div class="lbl">📅 ID Created</div>
+                            <div class="val">${formatDate(joined)}</div>
+                        </div>
+                        <div class="about-stat-tile">
+                            <div class="lbl">⏳ Account Age</div>
+                            <div class="val">${daysSince(joined)} days on ehh</div>
+                        </div>
+                        <div class="about-stat-tile">
+                            <div class="lbl">🏆 Rank Tier</div>
+                            <div class="val">${info.emoji} ${info.title}</div>
+                        </div>
+                        <div class="about-stat-tile">
+                            <div class="lbl">⚡ Total XP</div>
+                            <div class="val">${u.xp || 25} XP</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProfileTab() {
+            const u = state.users[state.currentUser];
+            if (!u) return;
+            const info = getLevelInfo(u.xp);
+            document.getElementById('profile-username').textContent = `@${state.currentUser}`;
+            document.getElementById('profile-xp-badge').textContent = `⚡ ${u.xp || 25} XP`;
+            document.getElementById('profile-level-badge').textContent = `${info.emoji} Lv.${info.level} ${info.title}`;
+            document.getElementById('profile-status-bubble').textContent = u.status || '💬 Grinding in ehh';
+
+            const av = u.profilePic || `${ehhAvatar(state.currentUser)}`;
+            document.getElementById('profile-pic-display').src = av;
+            document.getElementById('profile-banner-bg').style.backgroundImage = u.bannerPic ? `url(${u.bannerPic})` : '';
+
+            const realms = (u.realms || []).map(id => REALM_DATA.find(r => r.id === id)?.name || id);
+            document.getElementById('profile-communities').textContent = realms.length ? `Communities: ${realms.join(' • ')}` : 'No communities selected';
+            document.getElementById('profile-bio-preview').textContent = u.bio || 'No bio yet. Tap Settings to add one.';
+
+            document.getElementById('ig-stat-drops').textContent = state.posts.filter(p => p.author === state.currentUser).length;
+            document.getElementById('ig-stat-loops').textContent = state.loops.filter(l => l.author === state.currentUser).length;
+            document.getElementById('ig-stat-following').textContent = (u.following || []).length;
+            document.getElementById('ig-stat-followers').textContent = (u.followers || []).length;
+
+            // Custom About ID Card (No Origin/Gmail/Mobile)
+            document.getElementById('about-id-summary').innerHTML = buildAboutIdCardHTML(u, info);
+
+            document.getElementById('discord-loc-mood').textContent = `${u.location || 'Not set'} • ${u.mood || '🔥 Grinding'}`;
+            document.getElementById('discord-dob-text').textContent = u.dob || 'Not set';
+
+            const myPosts = state.posts.filter(p => p.author === state.currentUser);
+            const myLoops = state.loops.filter(l => l.author === state.currentUser);
+            const items = [...myPosts, ...myLoops];
+            document.getElementById('profile-media-grid').innerHTML = items.length ? items.map(it => {
+                if (it.media) return `<div class="ig-grid-tile"><img src="${it.media}"></div>`;
+                return `<div class="ig-grid-tile">${escapeHtml((it.text || it.caption || '').slice(0, 26))}</div>`;
+            }).join('') : '<div style="font-size:12px; color:var(--text-muted); grid-column:1/-1; text-align:center; padding:12px;">No drops or loops yet. Use + to add!</div>';
+
+            const vaults = document.getElementById('profile-highlights-row');
+            vaults.innerHTML = (u.highlights || []).map(h => `<div class="highlight-item" onclick="openVaultViewer('${h.id}')">
+                <div class="highlight-circle"><img src="${h.media || `${ehhAvatar(h.name)}`}"></div>
+                <span>${escapeHtml(h.name)}</span>
+            </div>`).join('') || '<span style="font-size:11px; color:var(--text-muted);">No vaults pinned. Tap + Add Vault!</span>';
+        }
+
+        function openVaultViewer(id) {
+            const u = state.users[state.currentUser];
+            const h = (u.highlights || []).find(x => x.id === id);
+            if (!h) return;
+            h.views = h.views && h.views.length ? h.views : [state.currentUser, 'Gzam'];
+            h.likes = h.likes && h.likes.length ? h.likes : [state.currentUser];
+            if (!h.views.includes(state.currentUser)) h.views.push(state.currentUser);
+            saveState();
+            state.currentVaultId = id;
+            document.getElementById('vault-viewer-title').textContent = h.name;
+            document.getElementById('vault-viewer-img').src = h.media || `${ehhAvatar(h.name)}`;
+            document.getElementById('vault-view-count').textContent = h.views.length;
+            document.getElementById('vault-like-count').textContent = h.likes.length;
+            document.getElementById('vault-liked-users-list').innerHTML = h.likes.map(l => `<span class="ehh-post-btn" style="font-size:11px;">❤️ @${l}</span>`).join('');
+            document.getElementById('vault-viewer').classList.add('active');
+        }
+        function likeCurrentVault() {
+            const u = state.users[state.currentUser];
+            const h = (u.highlights || []).find(x => x.id === state.currentVaultId);
+            if (!h) return;
+            h.likes = h.likes || [];
+            if (!h.likes.includes(state.currentUser)) { h.likes.push(state.currentUser); addXP(2, 'Vault Like'); }
+            saveState();
+            openVaultViewer(state.currentVaultId);
+        }
+        function closeVaultViewer() { document.getElementById('vault-viewer').classList.remove('active'); state.currentVaultId = null; }
+        function deleteCurrentVault() {
+            if (!state.currentVaultId) return;
+            const u = state.users[state.currentUser];
+            u.highlights = (u.highlights || []).filter(h => h.id !== state.currentVaultId);
+            saveState();
+            closeVaultViewer();
+            renderProfileTab();
+        }
+
+        function openVaultCreateModal() {
+            document.getElementById('vault-name-input').value = '';
+            document.getElementById('vault-cover-input').value = '';
+            document.getElementById('vault-create-modal').classList.add('active');
+        }
+        function closeVaultCreateModal() { document.getElementById('vault-create-modal').classList.remove('active'); }
+        function confirmCreateVault() {
+            const name = document.getElementById('vault-name-input').value.trim();
+            if (!name) return;
+            const fileInput = document.getElementById('vault-cover-input');
+            const u = state.users[state.currentUser];
+            u.highlights = u.highlights || [];
+            const finish = media => {
+                u.highlights.push({
+                    id: 'h' + Date.now(),
+                    name,
+                    media: media || u.profilePic || `${ehhAvatar(name)}`,
+                    views: [state.currentUser, 'Gzam'],
+                    likes: [state.currentUser]
+                });
+                saveState();
+                closeVaultCreateModal();
+                addXP(3, 'Vault');
+                renderProfileTab();
+            };
+            if (fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => finish(e.target.result);
+                reader.readAsDataURL(fileInput.files[0]);
+            } else finish('');
+        }
+
+        function switchProfileSub(sub) {
+            ['grid', 'about', 'vaults'].forEach(s => {
+                document.getElementById('psec-' + s).style.display = s === sub ? 'block' : 'none';
+                document.getElementById('psub-' + s).classList.toggle('active', s === sub);
+            });
+        }
+
+        function toggleProfilePlusMenu(e) {
+            e.stopPropagation();
+            document.getElementById('profile-plus-menu').classList.toggle('open');
+        }
+
+        function openCreateFromPlus(type) {
+            document.getElementById('profile-plus-menu').classList.remove('open');
+            if (type === 'drop') {
+                document.getElementById('profile-drop-composer').style.display = 'block';
+                const realms = state.users[state.currentUser].realms || [];
+                document.getElementById('new-post-realm').innerHTML = realms.map(id => {
+                    const r = REALM_DATA.find(x => x.id === id);
+                    return `<option value="${r ? r.name : id}">${r ? r.name : id}</option>`;
+                }).join('');
+            } else if (type === 'loop') {
+                switchTab('loops', document.getElementById('dock-loops'));
+                openLoopModal();
+            } else if (type === 'spark') {
+                document.getElementById('story-upload-input').click();
+            } else if (type === 'vault') {
+                openVaultCreateModal();
+            }
+        }
+
+        function previewImage(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => { state.users[state.currentUser].profilePic = ev.target.result; saveState(); renderAll(); showToast('Avatar updated', 'success'); };
+            reader.readAsDataURL(file);
+        }
+        function previewBanner(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => { state.users[state.currentUser].bannerPic = ev.target.result; saveState(); renderProfileTab(); showToast('Cover updated', 'success'); };
+            reader.readAsDataURL(file);
+        }
+
+        function createPost() {
+            const text = document.getElementById('new-post-text').value.trim();
+            const realm = document.getElementById('new-post-realm').value;
+            const fileInput = document.getElementById('post-media-input');
+            if (!text && !fileInput.files[0]) return;
+            if (containsAbuse(text)) { showToast('Blocked by Safety Filter', 'error'); return; }
+            const finish = media => {
+                state.posts.push({ id: 'p' + Date.now(), author: state.currentUser, text, realm: realm || 'General', time: Date.now(), likes: 0, likedBy: [], media: media || '' });
+                saveState();
+                document.getElementById('profile-drop-composer').style.display = 'none';
+                document.getElementById('new-post-text').value = '';
+                addXP(15, 'Drop');
+                renderAll();
+                switchTab('trending', document.getElementById('dock-trending'));
+                showToast('Drop published in Zone! 🚀', 'success');
+            };
+            if (!fileInput.files[0]) finish('');
+            else {
+                const reader = new FileReader();
+                reader.onload = e => finish(e.target.result);
+                reader.readAsDataURL(fileInput.files[0]);
+            }
+        }
+
+        // ==================== SETTINGS ====================
+        function openSettingsHub() {
+            document.getElementById('settings-hub-modal').classList.add('active');
+            document.getElementById('settings-sub-view').style.display = 'none';
+            document.getElementById('settings-main-list').style.display = 'block';
+            document.getElementById('settings-hub-title').textContent = 'Settings & Safety';
+        }
+        function closeSettingsHub() { document.getElementById('settings-hub-modal').classList.remove('active'); }
+
+        function openSettingsSub(key) {
+            document.getElementById('settings-hub-modal').classList.add('active');
+            const main = document.getElementById('settings-main-list');
+            const sub = document.getElementById('settings-sub-view');
+            main.style.display = 'none';
+            sub.style.display = 'flex';
+            const u = state.users[state.currentUser];
+            const titles = {
+                about_id: 'About My ehh ID',
+                profile: 'Profile Signal',
+                communities: 'Communities & Themes',
+                account: 'Account Center',
+                privacy: 'Privacy & Safety Center',
+                appearance: 'Appearance & Vibe'
+            };
+            document.getElementById('settings-hub-title').textContent = titles[key] || 'Settings';
+
+            if (key === 'about_id') {
+                const info = getLevelInfo(u.xp);
+                sub.innerHTML = buildAboutIdCardHTML(u, info) + `
+                    <div class="panel-box">
+                        <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">🛡️ ACCOUNT DETAILS</div>
+                        <div style="font-size:12.5px; line-height:1.7;">
+                            <div>• Username updates locked for 20-day cooldown</div>
+                            <div>• Community Realms: ${(u.realms || []).map(id => REALM_DATA.find(r => r.id === id)?.name || id).join(', ')}</div>
+                        </div>
+                    </div>
+                `;
+            } else if (key === 'profile') {
+                sub.innerHTML = `
+                    <div class="panel-box">
+                        <label style="font-size:11.5px; color:var(--text-muted);">Bio</label>
+                        <textarea id="sub-bio" style="min-height:70px;">${escapeHtml(u.bio || '')}</textarea>
+                        <label style="font-size:11.5px; color:var(--text-muted);">Signal Bubble</label>
+                        <input type="text" id="sub-status" value="${escapeHtml(u.status || '')}">
+                        <label style="font-size:11.5px; color:var(--text-muted);">Location</label>
+                        <input type="text" id="sub-loc" value="${escapeHtml(u.location || '')}">
+                        <label style="font-size:11.5px; color:var(--text-muted);">Birth Date</label>
+                        <input type="date" id="sub-dob" value="${u.dob || ''}">
+                        <button type="button" class="btn btn-cyan" onclick="saveProfileSub()">Save Profile Signal</button>
+                    </div>
+                `;
+            } else if (key === 'communities') {
+                sub.innerHTML = `
+                    <div class="panel-box">
+                        <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Active Community Theme</div>
+                        <select onchange="selectActiveRealmHub(this.value);">
+                            ${(u.realms || []).map(id => {
+                                const r = REALM_DATA.find(x => x.id === id);
+                                return `<option value="${id}" ${state.activeRealmHub === id ? 'selected' : ''}>${r ? r.name : id}</option>`;
+                            }).join('')}
+                        </select>
+                        <button type="button" class="btn btn-cyan" style="margin-top:8px;" onclick="closeSettingsHub(); openCommunityPickerModal();">Manage Communities</button>
+                    </div>
+                `;
+            } else if (key === 'account') {
+                sub.innerHTML = `
+                    <div class="panel-box">
+                        <label style="font-size:11.5px; color:var(--text-muted);">Username</label>
+                        <input type="text" id="sub-username" value="${state.currentUser}">
+                        <button type="button" class="btn btn-sm btn-cyan" style="margin-bottom:12px;" onclick="changeSubUsername()">Update Username</button>
+                        <label style="font-size:11.5px; color:var(--text-muted);">Current Password</label>
+                        <input type="password" id="sub-cur-pass">
+                        <label style="font-size:11.5px; color:var(--text-muted);">New Password</label>
+                        <input type="password" id="sub-new-pass">
+                        <button type="button" class="btn" onclick="changeSubPassword()">Update Password</button>
+                    </div>
+                `;
+            } else if (key === 'privacy') {
+                sub.innerHTML = `
+                    <div class="panel-box">
+                        <div class="settings-row" style="margin-bottom:8px;" onclick="toggleSetting('privateAccount')">
+                            <div><div class="settings-row-title">Private Circle</div><div class="settings-row-sub">Only friends see your content</div></div>
+                            <strong>${state.settings.privateAccount ? 'ON' : 'OFF'}</strong>
+                        </div>
+                        <div class="settings-row" style="margin-bottom:8px;" onclick="toggleSetting('safeModeFilter')">
+                            <div><div class="settings-row-title">Anti-Abuse Filter</div><div class="settings-row-sub">Blocks harmful words</div></div>
+                            <strong>${state.settings.safeModeFilter ? 'ON' : 'OFF'}</strong>
+                        </div>
+                        <div style="font-size:11.5px; color:var(--danger); font-weight:800; margin:8px 0 4px;">BLOCKED USERS (${state.blockedUsers.length})</div>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                            ${state.blockedUsers.map(b => `<button type="button" class="ehh-post-btn" onclick="unblockUser('${b}')">Unblock @${b} ✖</button>`).join('') || '<span style="font-size:11.5px; color:var(--text-muted);">No blocked users</span>'}
+                        </div>
+                    </div>
+                `;
+            } else if (key === 'appearance') {
+                sub.innerHTML = `
+                    <div class="panel-box">
+                        <div class="settings-row" onclick="toggleSetting('themeMode')">
+                            <div><div class="settings-row-title">Gold Light Mode</div><div class="settings-row-sub">Dark Neon vs Gold Ivory</div></div>
+                            <strong>${state.settings.themeMode === 'light' ? 'GOLD LIGHT' : 'DARK'}</strong>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function unblockUser(name) {
+            state.blockedUsers = state.blockedUsers.filter(x => x !== name);
+            saveState();
+            openSettingsSub('privacy');
+            renderAll();
+        }
+
+        function saveProfileSub() {
+            const u = state.users[state.currentUser];
+            u.bio = document.getElementById('sub-bio').value.trim();
+            u.status = document.getElementById('sub-status').value.trim();
+            u.location = document.getElementById('sub-loc').value.trim();
+            u.dob = document.getElementById('sub-dob').value;
+            saveState();
+            renderProfileTab();
+            showToast('Profile saved!', 'success');
+        }
+
+        function changeSubUsername() {
+            const newName = document.getElementById('sub-username').value.trim();
+            if (!newName || newName.length < 3) { showToast('3+ chars required', 'error'); return; }
+            if (newName === state.currentUser) return;
+            if (state.users[newName]) { showToast('Username taken', 'error'); return; }
+            const old = state.currentUser;
+            state.users[newName] = state.users[old];
+            delete state.users[old];
+            state.currentUser = newName;
+            saveState();
+            renderAll();
+            showToast('Username updated to @' + newName, 'success');
+        }
+
+        function changeSubPassword() {
+            const cur = document.getElementById('sub-cur-pass').value;
+            const nw = document.getElementById('sub-new-pass').value;
+            const u = state.users[state.currentUser];
+            if (u.password && u.password !== cur) { showToast('Wrong current password', 'error'); return; }
+            if (!nw || nw.length < 4) { showToast('Min 4 chars', 'error'); return; }
+            u.password = nw;
+            saveState();
+            showToast('Password updated!', 'success');
+        }
+
+        function toggleSetting(key) {
+            if (key === 'themeMode') {
+                state.settings.themeMode = state.settings.themeMode === 'dark' ? 'light' : 'dark';
+                if (state.settings.themeMode === 'light') {
+                    document.body.classList.add('theme-light');
+                    document.documentElement.style.removeProperty('--primary');
+                    document.documentElement.style.removeProperty('--cyan');
+                } else {
+                    document.body.classList.remove('theme-light');
+                    applyCommunityTheme(state.activeRealmHub);
+                }
+            } else {
+                state.settings[key] = !state.settings[key];
+            }
+            saveState();
+            const activeKey = document.getElementById('settings-hub-title').textContent;
+            const map = { 'About My ehh ID': 'about_id', 'Profile Signal': 'profile', 'Communities & Themes': 'communities', 'Account Center': 'account', 'Privacy & Safety Center': 'privacy', 'Appearance & Vibe': 'appearance' };
+            openSettingsSub(map[activeKey] || 'appearance');
+        }
+
+        // ==================== PHOTO & FRIEND PROFILE ====================
+        function openMyPhotoViewer() {
+            const u = state.users[state.currentUser];
+            const src = u.profilePic || `${ehhAvatar(state.currentUser)}`;
+            document.getElementById('photo-viewer-img').src = src;
+            document.getElementById('photo-viewer-name').textContent = `@${state.currentUser}`;
+            document.getElementById('photo-viewer-actions').innerHTML = `
+                <button type="button" class="btn btn-sm btn-cyan" onclick="closePhotoViewer(); document.getElementById('profile-pic-upload').click();">Change Photo</button>
+                <button type="button" class="btn btn-sm btn-ghost" onclick="closePhotoViewer()">Close</button>
+            `;
+            document.getElementById('photo-viewer').classList.add('active');
+        }
+        function openPhotoViewer(src, label) {
+            document.getElementById('photo-viewer-img').src = src;
+            document.getElementById('photo-viewer-name').textContent = label || '';
+            document.getElementById('photo-viewer-actions').innerHTML = `<button type="button" class="btn btn-sm btn-ghost" onclick="closePhotoViewer()">Close</button>`;
+            document.getElementById('photo-viewer').classList.add('active');
+        }
+        function closePhotoViewer() { document.getElementById('photo-viewer').classList.remove('active'); }
+
+        function openFriendProfile(username) {
+            if (!username || username === state.currentUser) {
+                switchTab('profile', document.getElementById('dock-profile'));
+                return;
+            }
+            const u = state.users[username];
+            if (!u) return;
+            const av = u.profilePic || `${ehhAvatar(username)}`;
+            const isF = (state.users[state.currentUser].following || []).includes(username);
+            document.getElementById('friend-profile-content').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <strong>@${username}'s Profile</strong>
+                    <button type="button" onclick="closeFriendProfile()" style="background:none; border:none; color:var(--text-main); font-size:18px; cursor:pointer;">✖</button>
+                </div>
+                <div style="display:flex; gap:14px; align-items:center; margin-bottom:12px;">
+                    <img src="${av}" style="width:76px; height:76px; border-radius:50%; object-fit:cover; border:3px solid var(--cyan); cursor:pointer;" onclick="openPhotoViewer('${av}', '@${username}')">
+                    <div>
+                        <div style="font-size:17px; font-weight:900;">@${username}</div>
+                        <div style="font-size:11.5px; color:var(--cyan); margin-top:2px;">📅 Joined ${formatDate(u.joinedAt)}</div>
+                        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                            <button type="button" class="ehh-post-btn" onclick="toggleFollow('${username}')">${isF ? 'Following' : '+ Follow'}</button>
+                            <button type="button" class="ehh-post-btn" onclick="closeFriendProfile(); openNexusTab('chat'); selectChatPartner('${username}');">💬 Chat</button>
+                            <button type="button" class="ehh-post-btn" style="color:var(--danger);" onclick="blockUser('${username}'); closeFriendProfile();">🚫 Block</button>
+                        </div>
+                    </div>
+                </div>
+                <p style="font-size:13px; line-height:1.45;">${escapeHtml(u.bio || 'No bio yet.')}</p>
+            `;
+            document.getElementById('friend-profile-modal').classList.add('active');
+        }
+        function closeFriendProfile() { document.getElementById('friend-profile-modal').classList.remove('active'); }
+
+        // ==================== UTILS & TABS ====================
+        function toggleFollow(target) {
+            const user = state.users[state.currentUser];
+            user.following = user.following || [];
+            const i = user.following.indexOf(target);
+            if (i > -1) user.following.splice(i, 1);
+            else { user.following.push(target); addXP(5, 'Friend'); }
+            saveState();
+            renderAll();
+        }
+
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        function ehhAvatar(seed) {
+            const s = String(seed == null ? '?' : seed);
+            let n = 0;
+            for (const ch of s) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="hsl(' + (n % 360) + ',60%,45%)"/><text x="32" y="43" font-size="30" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#fff">' + escapeHtml(s.charAt(0).toUpperCase()) + '</text></svg>';
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+        function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+        function timeAgo(ts) {
+            const d = Math.floor((Date.now() - ts) / 1000);
+            if (d < 60) return `${d}s ago`;
+            if (d < 3600) return `${Math.floor(d / 60)}m ago`;
+            return `${Math.floor(d / 3600)}h ago`;
+        }
+
+        function switchTab(tab, btn) {
+            ['trending', 'loops', 'nexus', 'profile'].forEach(t => {
+                const el = document.getElementById('tab-' + t);
+                if (el) el.style.display = t === tab ? (t === 'loops' ? 'flex' : 'block') : 'none';
+            });
+            document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            const storiesBar = document.getElementById('stories-bar');
+            if (tab === 'trending' || tab === 'profile') {
+                storiesBar.style.display = 'flex';
+                renderStoriesBar();
+            } else {
+                storiesBar.style.display = 'none';
+            }
+
+            if (tab === 'profile') renderProfileTab();
+            if (tab === 'loops') renderLoopsTab();
+            if (tab === 'nexus') switchNexusSub('chat');
+        }
+
+        function openQuickCreateSheet() { document.getElementById('quick-create-modal').classList.add('active'); }
+        function closeQuickCreateSheet() { document.getElementById('quick-create-modal').classList.remove('active'); }
+
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.loop-menu-wrap')) document.querySelectorAll('.loop-menu-dropdown').forEach(d => d.classList.remove('open'));
+            if (!e.target.closest('.profile-plus-wrap')) document.getElementById('profile-plus-menu')?.classList.remove('open');
+        });
+
+        // ==================== INIT ====================
+        loadState();
+        if (state.currentUser && !(window.EHH_CONFIG && window.EHH_CONFIG.SUPABASE_URL)) enterDashboard();
+        else document.getElementById('auth-screen').classList.add('active');
+    </script>
+    <script src="cloud.js"></script>
+</body>
+</html>
